@@ -1,0 +1,620 @@
+---
+import ThemeSwitcher from './ThemeSwitcher.astro';
+import { isNavActive, withBase } from '../lib/urls';
+
+const pathname = Astro.url.pathname;
+
+const navItems = [
+  { label: 'Главная', path: '/' },
+  { label: 'Палийский канон', path: '/canon' },
+  { label: 'С чего начать', path: '/start' },
+  { label: 'О Тхераваде', path: '/articles/o-buddizme-theravady' },
+] as const;
+
+const drawerExtraLinks = [
+  { label: 'Частые вопросы', path: '/articles/voprosy-i-otvety' },
+] as const;
+---
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-brand" href={withBase('/')} aria-label="Тхеравада.ру — на главную">
+      <span class="site-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="26" height="26">
+          <circle cx="14" cy="14" r="11.2" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <circle cx="14" cy="14" r="3" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <path
+            d="M14 2.8v8.2M14 17v8.2M2.8 14H11M17 14h8.2M6.08 6.08l5.8 5.8M16.12 16.12l5.8 5.8M21.92 6.08l-5.8 5.8M11.88 16.12l-5.8 5.8"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.35"
+            stroke-linecap="round"
+          />
+        </svg>
+      </span>
+      <span class="site-brand-text">
+        <span class="site-brand-name">Тхеравада.ру</span>
+        <span class="site-brand-tagline">Буддизм южной традиции</span>
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="Основная навигация">
+      <ul class="site-nav-list" role="list">
+        {
+          navItems.map((item) => {
+            const active = isNavActive(pathname, item.path);
+            return (
+              <li>
+                <a
+                  class="site-nav-link"
+                  href={withBase(item.path)}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+
+    <div class="site-actions">
+      <button
+        type="button"
+        class="header-search-btn"
+        data-search-open
+        aria-haspopup="dialog"
+        aria-controls="site-search-dialog"
+        aria-label="Поиск по библиотеке (Ctrl+K)"
+      >
+        <svg class="btn-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+          <circle cx="8.75" cy="8.75" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <path
+            d="M13 13l4.25 4.25"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span class="header-search-label">Поиск</span>
+        <kbd class="header-search-kbd" aria-hidden="true">Ctrl K</kbd>
+      </button>
+
+      <div class="header-theme-desktop">
+        <ThemeSwitcher variant="compact" label="Режим освещения в шапке" />
+      </div>
+
+      <button
+        type="button"
+        id="mobile-nav-open"
+        class="header-menu-btn"
+        aria-controls="mobile-nav-dialog"
+        aria-expanded="false"
+        aria-label="Открыть меню навигации"
+      >
+        <svg class="btn-icon" viewBox="0 0 22 22" width="20" height="20" aria-hidden="true">
+          <path
+            d="M3.5 6.25h15M3.5 11h15M3.5 15.75h15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span class="header-menu-label">Меню</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog
+  id="mobile-nav-dialog"
+  class="mobile-drawer"
+  closedby="any"
+  aria-labelledby="mobile-nav-title"
+>
+  <div class="mobile-drawer-panel">
+    <div class="mobile-drawer-header">
+      <h2 id="mobile-nav-title" class="mobile-drawer-title">Навигация</h2>
+      <button
+        type="button"
+        class="drawer-close-btn"
+        data-drawer-close
+        aria-label="Закрыть меню навигации"
+        autofocus
+      >
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+          <path
+            d="M5 5l10 10M15 5 5 15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <div class="mobile-drawer-body">
+      <button
+        type="button"
+        class="drawer-search-trigger"
+        data-drawer-search
+        aria-haspopup="dialog"
+        aria-controls="site-search-dialog"
+      >
+        <svg class="btn-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+          <circle cx="8.75" cy="8.75" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <path
+            d="M13 13l4.25 4.25"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span>Найти сутту, тему или статью…</span>
+      </button>
+
+      <nav class="drawer-nav" aria-label="Разделы библиотеки">
+        <ul class="drawer-nav-list" role="list">
+          {
+            [...navItems, ...drawerExtraLinks].map((item) => {
+              const active = isNavActive(pathname, item.path);
+              return (
+                <li>
+                  <a
+                    class="drawer-nav-link"
+                    href={withBase(item.path)}
+                    aria-current={active ? 'page' : undefined}
+                    data-drawer-link
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+
+      <section class="drawer-section" aria-labelledby="drawer-theme-heading">
+        <h3 id="drawer-theme-heading" class="drawer-section-title text-label">Режим чтения</h3>
+        <ThemeSwitcher variant="full" showSystemOption label="Режим освещения в мобильном меню" />
+      </section>
+
+      <section class="drawer-section" aria-labelledby="drawer-archive-heading">
+        <h3 id="drawer-archive-heading" class="drawer-section-title text-label">
+          Оригинальный ресурс
+        </h3>
+        <ul class="drawer-ext-list" role="list">
+          <li>
+            <a
+              class="drawer-ext-link"
+              href="https://theravada.ru/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>Оригинальный сайт theravada.ru</span>
+              <span class="ext-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a
+              class="drawer-ext-link"
+              href="http://www.forum.theravada.ru/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>Форум Буддизма Тхеравады</span>
+              <span class="ext-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  @layer components {
+    .site-header {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: var(--z-header);
+      background-color: var(--color-bg);
+      border-block-end: 1px solid var(--color-border);
+      padding-block-start: var(--safe-top);
+    }
+
+    .site-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      max-inline-size: var(--container-max);
+      min-block-size: 4rem;
+      margin-inline: auto;
+      padding-block: var(--space-xs);
+      padding-inline: calc(var(--gutter-inline) + var(--safe-left))
+        calc(var(--gutter-inline) + var(--safe-right));
+    }
+
+    .site-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-block-size: 2.75rem;
+      color: var(--color-ink);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .site-brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .site-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .site-brand-name {
+      font-family: var(--font-serif);
+      font-optical-sizing: auto;
+      font-size: var(--text-title);
+      font-weight: 600;
+      letter-spacing: -0.012em;
+      color: var(--color-ink);
+    }
+
+    .site-brand-tagline {
+      display: none;
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 400;
+      color: var(--color-ink-muted);
+    }
+
+    .site-nav {
+      display: none;
+    }
+
+    .site-nav-list {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2xs);
+    }
+
+    .site-nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 2.75rem;
+      padding-inline: var(--space-sm);
+      border-block-end: 2px solid transparent;
+      color: var(--color-ink-secondary);
+      font-family: var(--font-ui);
+      font-size: var(--text-ui);
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      transition:
+        color var(--duration-press) var(--ease-out),
+        border-color var(--duration-press) var(--ease-out);
+    }
+
+    .site-nav-link[aria-current='page'] {
+      color: var(--color-ink);
+      font-weight: 600;
+      border-block-end-color: var(--color-accent);
+    }
+
+    .site-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-shrink: 0;
+    }
+
+    .header-search-btn,
+    .header-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-inline-size: 2.75rem;
+      min-block-size: 2.75rem;
+      padding-inline: var(--space-sm);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-surface);
+      color: var(--color-ink);
+      font-family: var(--font-ui);
+      font-size: var(--text-ui);
+      font-weight: 500;
+      transition:
+        background-color var(--duration-press) var(--ease-out),
+        border-color var(--duration-press) var(--ease-out),
+        transform var(--duration-press) var(--ease-out);
+    }
+
+    .header-search-label,
+    .header-search-kbd {
+      display: none;
+    }
+
+    .header-menu-label {
+      font-size: var(--text-label);
+      font-weight: 600;
+    }
+
+    .header-theme-desktop {
+      display: none;
+    }
+
+    .btn-icon {
+      flex-shrink: 0;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .site-brand:hover .site-brand-name {
+        color: var(--color-accent);
+      }
+
+      .site-nav-link:hover {
+        color: var(--color-ink);
+      }
+
+      .header-search-btn:hover,
+      .header-menu-btn:hover {
+        background-color: var(--color-surface-subtle);
+        border-color: var(--color-ink-muted);
+      }
+    }
+
+    .header-search-btn:active,
+    .header-menu-btn:active,
+    .drawer-close-btn:active,
+    .drawer-search-trigger:active {
+      transform: scale(0.97);
+    }
+
+    @media (min-width: 30rem) {
+      .site-brand-tagline {
+        display: block;
+      }
+
+      .header-search-label {
+        display: inline;
+      }
+    }
+
+    @media (min-width: 64rem) {
+      .site-nav {
+        display: block;
+      }
+
+      .header-theme-desktop {
+        display: inline-flex;
+      }
+
+      .header-menu-btn {
+        display: none;
+      }
+
+      .header-search-kbd {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.125rem 0.375rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-xs);
+        background-color: var(--color-surface-elevated);
+        color: var(--color-ink-muted);
+        font-family: var(--font-ui);
+        font-size: var(--text-label);
+        font-weight: 500;
+        line-height: 1.1;
+      }
+    }
+
+    /* Native modal mobile navigation drawer */
+    .mobile-drawer {
+      inset: 0;
+      margin: 0;
+      margin-inline-start: auto;
+      padding: 0;
+      border: 0;
+      border-inline-start: 1px solid var(--color-border);
+      inline-size: min(22rem, 88vw);
+      max-inline-size: 100vw;
+      block-size: 100dvh;
+      max-block-size: 100dvh;
+      background-color: var(--color-bg);
+      color: var(--color-ink);
+      box-shadow: var(--shadow-dialog);
+      overflow: hidden;
+    }
+
+    .mobile-drawer[open] {
+      display: flex;
+      flex-direction: column;
+      transform: translateX(0);
+      opacity: 1;
+      transition:
+        transform var(--duration-ui) var(--ease-out),
+        opacity var(--duration-ui) var(--ease-out);
+    }
+
+    @starting-style {
+      .mobile-drawer[open] {
+        transform: translateX(100%);
+        opacity: 0.92;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      @starting-style {
+        .mobile-drawer[open] {
+          transform: none;
+          opacity: 0;
+        }
+      }
+    }
+
+    .mobile-drawer::backdrop {
+      background-color: var(--color-backdrop);
+    }
+
+    .mobile-drawer-panel {
+      display: flex;
+      flex-direction: column;
+      block-size: 100%;
+      padding-block-start: var(--safe-top);
+      padding-block-end: var(--safe-bottom);
+      padding-inline-end: var(--safe-right);
+    }
+
+    .mobile-drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-lg);
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    .mobile-drawer-title {
+      font-family: var(--font-serif);
+      font-size: var(--text-title);
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .drawer-close-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 2.75rem;
+      min-block-size: 2.75rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-surface);
+      color: var(--color-ink);
+      transition:
+        background-color var(--duration-press) var(--ease-out),
+        transform var(--duration-press) var(--ease-out);
+    }
+
+    .mobile-drawer-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: var(--space-lg);
+    }
+
+    .drawer-search-trigger {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      inline-size: 100%;
+      min-block-size: 2.75rem;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-surface-elevated);
+      color: var(--color-ink-secondary);
+      font-family: var(--font-ui);
+      font-size: var(--text-ui);
+      text-align: start;
+      transition: transform var(--duration-press) var(--ease-out);
+    }
+
+    .drawer-nav-list,
+    .drawer-ext-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+    }
+
+    .drawer-nav-link {
+      display: flex;
+      align-items: center;
+      min-block-size: 3rem;
+      padding-inline: var(--space-md);
+      border-radius: var(--radius-sm);
+      border-inline-start: 1px solid transparent;
+      color: var(--color-ink);
+      font-family: var(--font-serif);
+      font-size: var(--text-body);
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .drawer-nav-link[aria-current='page'] {
+      background-color: var(--color-accent-subtle);
+      border-inline-start-color: var(--color-accent);
+      color: var(--color-accent);
+      font-weight: 600;
+    }
+
+    .drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding-block-start: var(--space-md);
+      border-block-start: 1px solid var(--color-border);
+    }
+
+    .drawer-section-title {
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 600;
+      color: var(--color-ink-muted);
+    }
+
+    .drawer-ext-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-block-size: 2.75rem;
+      padding-inline: var(--space-sm);
+      border-radius: var(--radius-sm);
+      color: var(--color-ink-secondary);
+      font-family: var(--font-ui);
+      font-size: var(--text-ui);
+      text-decoration: none;
+    }
+
+    .ext-arrow {
+      color: var(--color-ink-muted);
+      flex-shrink: 0;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .drawer-close-btn:hover,
+      .drawer-nav-link:hover:not([aria-current='page']),
+      .drawer-ext-link:hover {
+        background-color: var(--color-surface);
+        color: var(--color-ink);
+      }
+    }
+
+    @media print {
+      .site-header,
+      .mobile-drawer {
+        display: none;
+      }
+    }
+  }
+</style>

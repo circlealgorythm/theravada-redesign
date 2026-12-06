@@ -1,40 +1,34 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ThemeSwitcher from '../components/ThemeSwitcher.astro';
 ---
 
 <BaseLayout
   title="Тхеравада.ру — Учение Будды"
-  description="Дизайн-система «Современная книжная классика» для русскоязычной библиотеки Палийского канона."
+  description="Русскоязычная библиотека и переводы Палийского канона в дизайне «Современная книжная классика»."
 >
   <main id="main-content" class="ds-page">
-    <header class="ds-header">
-      <div class="ds-header-copy">
-        <h1>Тхеравада.ру</h1>
-        <p class="ds-subtitle text-ui">
-          Буддизм южной традиции — дизайн-система «Современная книжная классика» (этап F-02)
-        </p>
-      </div>
+    <section class="ds-intro" aria-labelledby="page-heading">
+      <h1 id="page-heading">Тхеравада.ру — Современная книжная классика</h1>
+      <p class="ds-subtitle text-ui">
+        Общая навигационная оболочка, переключатель режимов освещения и быстрый поиск по реальным
+        текстам Палийского канона (этап F-04). Полная главная страница собирается на следующем
+        шаге F-05.
+      </p>
 
-      <div class="ds-controls" aria-label="Настройка режима чтения">
-        <div class="theme-switcher" role="group" aria-label="Режим освещения">
-          <button class="theme-btn" type="button" data-theme-option="day" aria-pressed="false">
-            День
-          </button>
-          <button class="theme-btn" type="button" data-theme-option="sepia" aria-pressed="false">
-            Сепия
-          </button>
-          <button class="theme-btn" type="button" data-theme-option="night" aria-pressed="false">
-            Ночь
-          </button>
-        </div>
-        <button class="btn-reset-theme" type="button" data-theme-option="system" aria-pressed="false">
-          Системная
+      <div class="ds-actions">
+        <button
+          type="button"
+          class="btn-primary"
+          data-search-open
+          aria-haspopup="dialog"
+          aria-controls="site-search-dialog"
+        >
+          Открыть быстрый поиск (Ctrl+K)
         </button>
-        <span class="text-label ds-theme-readout" aria-live="polite">
-          Активно: <span data-theme-status>День</span>
-        </span>
+        <ThemeSwitcher variant="compact" showSystemOption label="Режим освещения страницы" />
       </div>
-    </header>
+    </section>
 
     <section class="ds-specimen prose" aria-labelledby="specimen-heading">
       <h2 id="specimen-heading">Книжная типографика и палийская диакритика</h2>
@@ -78,11 +72,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </ul>
     </section>
   </main>
-
-  <script>
-    import { bindThemeControls } from '../scripts/theme';
-    bindThemeControls();
-  </script>
 </BaseLayout>
 
 <style>
@@ -90,107 +79,60 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .ds-page {
       max-inline-size: var(--container-narrow);
       margin-inline: auto;
-      padding-block: var(--space-2xl);
+      padding-block: var(--space-2xl) var(--space-xl);
       padding-inline: calc(var(--gutter-inline) + var(--safe-left))
         calc(var(--gutter-inline) + var(--safe-right));
     }
 
-    .ds-header {
+    .ds-intro {
       display: flex;
       flex-direction: column;
-      gap: var(--space-lg);
+      gap: var(--space-md);
       padding-block-end: var(--space-xl);
       border-block-end: 1px solid var(--color-border);
       margin-block-end: var(--space-xl);
     }
 
-    .ds-header-copy {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-xs);
-    }
-
     .ds-subtitle {
       color: var(--color-ink-secondary);
+      max-inline-size: 62ch;
     }
 
-    .ds-controls {
+    .ds-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: var(--space-sm);
+      margin-block-start: var(--space-xs);
     }
 
-    .theme-switcher {
+    .btn-primary {
       display: inline-flex;
-      gap: var(--space-2xs);
-      padding: var(--space-2xs);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-pill);
-      background-color: var(--color-surface);
-    }
-
-    .theme-btn {
+      align-items: center;
+      justify-content: center;
       min-block-size: 2.75rem;
-      padding: var(--space-xs) var(--space-md);
-      border: 1px solid transparent;
-      border-radius: var(--radius-pill);
-      color: var(--color-ink-secondary);
+      padding: var(--space-xs) var(--space-lg);
+      border: 1px solid var(--color-accent);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
       font-family: var(--font-ui);
       font-size: var(--text-ui);
-      font-weight: 500;
-      transition:
-        background-color var(--duration-press) var(--ease-out),
-        color var(--duration-press) var(--ease-out),
-        transform var(--duration-press) var(--ease-out);
-    }
-
-    .theme-btn[aria-pressed='true'] {
-      background-color: var(--color-surface-elevated);
-      border-color: var(--color-border-strong);
-      color: var(--color-ink);
-      font-weight: 600;
-    }
-
-    .btn-reset-theme {
-      min-block-size: 2.75rem;
-      padding: var(--space-xs) var(--space-sm);
-      border: 1px solid var(--color-border-strong);
-      border-radius: var(--radius-sm);
-      background-color: var(--color-surface);
-      color: var(--color-ink-secondary);
-      font-family: var(--font-ui);
-      font-size: var(--text-label);
       font-weight: 600;
       transition:
         background-color var(--duration-press) var(--ease-out),
         transform var(--duration-press) var(--ease-out);
-    }
-
-    .btn-reset-theme[aria-pressed='true'] {
-      border-color: var(--color-accent);
-      color: var(--color-accent);
     }
 
     @media (hover: hover) and (pointer: fine) {
-      .theme-btn:hover:not([aria-pressed='true']) {
-        background-color: var(--color-surface-subtle);
-        color: var(--color-ink);
-      }
-
-      .btn-reset-theme:hover {
-        background-color: var(--color-surface-subtle);
-        color: var(--color-ink);
+      .btn-primary:hover {
+        background-color: var(--color-accent-hover);
+        border-color: var(--color-accent-hover);
       }
     }
 
-    .theme-btn:active,
-    .btn-reset-theme:active {
+    .btn-primary:active {
       transform: scale(0.98);
-    }
-
-    .ds-theme-readout {
-      margin-inline-start: auto;
     }
 
     .ds-specimen {

@@ -129,7 +129,17 @@
   }
 
   :target {
-    scroll-margin-block-start: var(--space-2xl);
+    scroll-margin-block-start: var(--space-3xl);
+  }
+
+  /* Prevent underlying page scrolling when a native modal <dialog> is open without locking root overflow */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
   }
 
   hr {

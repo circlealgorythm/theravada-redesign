@@ -1,0 +1,253 @@
+---
+import { getCollection } from 'astro:content';
+import { withBase } from '../lib/urls';
+
+const nikayas = (await getCollection('nikayas')).sort((a, b) => a.data.order - b.data.order);
+
+const libraryLinks = [
+  { label: 'Главная', path: '/' },
+  { label: 'Каталог Палийского канона', path: '/canon' },
+  { label: 'С чего начать изучение', path: '/start' },
+  { label: 'О буддизме Тхеравады', path: '/articles/o-buddizme-theravady' },
+  { label: 'Частые вопросы (FAQ)', path: '/articles/voprosy-i-otvety' },
+] as const;
+
+const externalLinks = [
+  { label: 'Оригинальный сайт theravada.ru', href: 'https://theravada.ru/' },
+  { label: 'Форум Буддизма Тхеравады', href: 'http://www.forum.theravada.ru/' },
+  { label: 'Палийский Канон на theravada.ru', href: 'https://theravada.ru/Teaching/canon.htm' },
+  { label: 'Новости и обновления архива', href: 'https://theravada.ru/News/site-news.htm' },
+  { label: 'Благословения Учителей', href: 'https://theravada.ru/blessings.htm' },
+  { label: 'О проекте и контакты', href: 'https://theravada.ru/About/about.htm' },
+] as const;
+---
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="footer-grid">
+      <div class="footer-col footer-col--about">
+        <a class="footer-brand" href={withBase('/')}>Тхеравада.ру</a>
+        <p class="footer-summary text-ui">
+          Благотворительный концепт-редизайн русскоязычной библиотеки Палийского канона. Все сутты,
+          переводы, примечания и статьи взяты напрямую с оригинального сайта без изменений и
+          сохраняют ссылки на первоисточники.
+        </p>
+        <p class="footer-status text-label">
+          Режим чтения: <span data-theme-status>День</span>
+        </p>
+      </div>
+
+      <nav class="footer-col" aria-labelledby="footer-sections-heading">
+        <h2 id="footer-sections-heading" class="footer-heading">Разделы прототипа</h2>
+        <ul class="footer-list" role="list">
+          {
+            libraryLinks.map((link) => (
+              <li>
+                <a class="footer-link" href={withBase(link.path)}>
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <nav class="footer-col" aria-labelledby="footer-canon-heading">
+        <h2 id="footer-canon-heading" class="footer-heading">Пять Никай Канона</h2>
+        <ul class="footer-list" role="list">
+          {
+            nikayas.map((nikaya) => (
+              <li>
+                <a class="footer-link footer-nikaya-link" href={withBase(`/canon?nikaya=${nikaya.data.id}`)}>
+                  <span class="footer-nikaya-code tabular-nums">{nikaya.data.shortCode}</span>
+                  <span>{nikaya.data.name}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <nav class="footer-col" aria-labelledby="footer-archive-heading">
+        <h2 id="footer-archive-heading" class="footer-heading">Оригинальный архив</h2>
+        <ul class="footer-list" role="list">
+          {
+            externalLinks.map((link) => (
+              <li>
+                <a
+                  class="footer-link footer-ext-link"
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{link.label}</span>
+                  <span class="footer-ext-arrow" aria-hidden="true">
+                    ↗
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="footer-colophon text-label">
+        Тексты Палийского канона, переводы и комментарии принадлежат авторам и редакции
+        <a href="https://theravada.ru/" target="_blank" rel="noopener noreferrer">theravada.ru</a>.
+      </p>
+      <a class="footer-top-link text-label" href="#main-content">К началу текста ↑</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  @layer components {
+    .site-footer {
+      margin-block-start: var(--space-3xl);
+      background-color: var(--color-surface);
+      border-block-start: 1px solid var(--color-border);
+      padding-block-end: var(--safe-bottom);
+    }
+
+    .site-footer-inner {
+      max-inline-size: var(--container-max);
+      margin-inline: auto;
+      padding-block: var(--space-2xl) var(--space-xl);
+      padding-inline: calc(var(--gutter-inline) + var(--safe-left))
+        calc(var(--gutter-inline) + var(--safe-right));
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-xl);
+    }
+
+    @media (min-width: 48rem) {
+      .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 64rem) {
+      .footer-grid {
+        grid-template-columns: 1.35fr 1fr 1fr 1.1fr;
+        gap: var(--space-xl);
+      }
+    }
+
+    .footer-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .footer-brand {
+      font-family: var(--font-serif);
+      font-optical-sizing: auto;
+      font-size: var(--text-title);
+      font-weight: 600;
+      color: var(--color-ink);
+      text-decoration: none;
+      align-self: flex-start;
+    }
+
+    .footer-summary {
+      color: var(--color-ink-secondary);
+      max-inline-size: 36ch;
+    }
+
+    .footer-status {
+      margin-block-start: var(--space-xs);
+    }
+
+    .footer-heading {
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--color-ink-muted);
+    }
+
+    .footer-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+    }
+
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-block-size: 2.25rem;
+      color: var(--color-ink-secondary);
+      font-family: var(--font-ui);
+      font-size: var(--text-ui);
+      text-decoration: none;
+    }
+
+    @media (pointer: coarse) {
+      .footer-link {
+        min-block-size: 2.75rem;
+      }
+    }
+
+    .footer-nikaya-code {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 2rem;
+      padding: 0.125rem 0.375rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xs);
+      background-color: var(--color-surface-elevated);
+      color: var(--color-secondary);
+      font-size: var(--text-label);
+      font-weight: 600;
+    }
+
+    .footer-ext-arrow {
+      color: var(--color-ink-muted);
+      font-size: var(--text-label);
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-block-start: var(--space-xl);
+      padding-block-start: var(--space-lg);
+      border-block-start: 1px solid var(--color-border);
+    }
+
+    .footer-colophon {
+      font-weight: 400;
+    }
+
+    .footer-top-link {
+      min-block-size: 2.75rem;
+      display: inline-flex;
+      align-items: center;
+      color: var(--color-ink-secondary);
+      text-decoration: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .footer-brand:hover,
+      .footer-link:hover,
+      .footer-top-link:hover {
+        color: var(--color-accent);
+      }
+    }
+
+    @media print {
+      .site-footer {
+        display: none;
+      }
+    }
+  }
+</style>

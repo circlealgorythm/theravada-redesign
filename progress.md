@@ -4,7 +4,7 @@
 - **Repository root directory:** `c:\Users\circlealgorythm\Documents\доки\Projects\Theravada_site`
 - **Standard startup path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (в bash: `./init.sh`)
 - **Standard verification path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (включает `pnpm install --frozen-lockfile`, `pnpm astro check` и `pnpm build`)
-- **Highest priority unfinished feature:** `F-04` — Единая шапка, подвал, мобильное меню, переключатель тем и быстрый поиск
+- **Highest priority unfinished feature:** `F-05` — Главная страница (/) — тёплый editorial-вход и быстрая навигация к Канону
 - **Current blocker:** нет
 
 ---
@@ -78,3 +78,20 @@
 - **Commits:** `feat(F-03): add real theravada.ru Astro Content Collections and editorial engraving illustrations` (ветка `main`).
 - **Known risks:** Оригинальный сервер `theravada.ru` ограничивает частые параллельные подключения — для скрипта миграции в `F-11` использовать одиночное keep-alive соединение с паузами и очисткой незакрытых Dreamweaver-тегов `<font>`.
 - **Next best action:** В следующей сессии запустить `.\init.ps1`, перевести `F-04` в `"in_progress"` и реализовать единую адаптивную шапку, подвал, мобильный drawer, переключатель тем и мгновенный клиентский поиск по суттам и статьям в нативном `<dialog>` (`Ctrl+K` / кнопка).
+
+---
+
+## Session Record — Session 4 (2026-12-07)
+- **Goal:** Выполнить фичу `F-04` — реализовать единую адаптивную шапку, подвал, мобильный drawer, переключатель тем и мгновенный клиентский поиск по суттам, статьям и Никаям в нативном `<dialog>`.
+- **Completed:**
+  - Изучены актуальные рекомендации `modern-web-guidance` по нативным `<dialog>` (`closedby="any"` + fallback для Safari, `overscroll-behavior: contain` на `dialog:modal` и `overflow: hidden; overscroll-behavior: contain` на `dialog::backdrop` без блокировки root overflow), а также правила `emil-design-eng` (мгновенное открытие/закрытие поиска без анимации для частых клавиатурных действий) и `mobile-native` (`100dvh`, `env(safe-area-inset-*)`, цели касания `>= 44px`, ввод `1rem`).
+  - Созданы хелперы `src/lib/urls.ts` (`withBase`, `isNavActive` с поддержкой `PUBLIC_BASE_PATH`), `src/lib/search-index.ts` (build-time UTF-8 индекс из коллекций `suttas`, `articles`, `nikayas` с нормализацией палийской диакритики и `ё -> е`), `src/scripts/dialog-utils.ts`, `src/scripts/search.ts`, `src/scripts/navigation.ts` и доработан `src/scripts/theme.ts` (синхронизация всех `[data-theme-status]`).
+  - Созданы компоненты `src/components/ThemeSwitcher.astro`, `src/components/Header.astro` (шапка + мобильный `<dialog id="mobile-nav-dialog">`), `src/components/Footer.astro` (карта прототипа, 5 Никай и внешние ссылки на `theravada.ru` и `forum.theravada.ru`) и `src/components/SearchDialog.astro` (`<dialog id="site-search-dialog">`, фильтры типов, подсветка `<mark>`, пустое состояние с подсказками) и интегрированы в `src/layouts/BaseLayout.astro`.
+- **Verification run:**
+  - Статические проверки: `impeccable detect --json src/components src/layouts src/styles src/pages/index.astro` -> `[]` (`0` замечаний); `0` зашитых цветовых литералов в CSS вне `:root`.
+  - Проверка в браузере (`browser`-субагент, `http://127.0.0.1:4321/`, `1440×900` и `390×844`): `0` ошибок консоли, `0` горизонтального скролла; открытие поиска по кнопке и `Ctrl+K`, фильтрация по реальным запросам (`"метта"` -> Снп 1.8, `"dhammacakka"` -> СН 56.11, `"прибежище"` -> статья, пустое состояние -> подсказка `"Калама"` -> АН 3.65, вкладки `5/3/5/13`), навигация `ArrowDown` / `Tab` / `Esc` с возвратом фокуса на триггер, мобильный drawer на `390px` (`>= 44×44px`, `aria-expanded`, смена темы на `Ночь`, закрытие по `Esc` с возвратом фокуса и переход drawer → поиск).
+  - `powershell -ExecutionPolicy Bypass -File .\init.ps1`: exit code `0` (`pnpm astro check` — `15 files: 0 errors, 0 warnings, 0 hints`; `pnpm build` — чистая сборка `dist/`; `5/12 passing`).
+- **Evidence recorded:** в `feature_list.json` фича `F-04` переведена в `"passing"` с зафиксированным `evidence`.
+- **Commits:** `feat(F-04): add shared header, footer, mobile drawer, theme switcher, and native search dialog` (ветка `main`).
+- **Known risks:** Внутренние маршруты `/canon`, `/canon/[slug]`, `/start`, `/articles/[slug]` ещё не созданы и реализуются на следующих этапах `F-06`–`F-08`; нативные свойства `closedby` и `overscroll-behavior` на нескроллящемся `::backdrop` имеют Safari-fallback / progressive enhancement и потребуют финальной проверки на реальном телефоне после деплоя.
+- **Next best action:** В следующей сессии запустить `.\init.ps1`, перевести `F-05` в `"in_progress"` и сверстать полноценную Главную страницу (`/`) в спокойном режиме `Persuade` с гравюрной виньеткой `bodhi-branch.webp`, быстрым стартом для новичков, навигатором по 5 Никаям, свежими обновлениями 2026 года и благословениями Учителей.

@@ -120,7 +120,7 @@ export function setTheme(preference: ThemePreference): ThemeChoice {
 
 export function bindThemeControls(scope: ParentNode = document): () => void {
   const buttons = Array.from(scope.querySelectorAll<HTMLButtonElement>('[data-theme-option]'));
-  const statusEl = scope.querySelector<HTMLElement>('[data-theme-status]');
+  const statusEls = Array.from(scope.querySelectorAll<HTMLElement>('[data-theme-status]'));
 
   const updateUI = (): void => {
     const stored = getStoredTheme();
@@ -138,10 +138,10 @@ export function bindThemeControls(scope: ParentNode = document): () => void {
       btn.setAttribute('aria-pressed', String(isActive));
     }
 
-    if (statusEl) {
-      const label = THEME_META[resolved].label;
-      statusEl.textContent =
-        stored === null ? `${label} (системная тема)` : label;
+    const label = THEME_META[resolved].label;
+    const statusText = stored === null ? `${label} (системная тема)` : label;
+    for (const statusEl of statusEls) {
+      statusEl.textContent = statusText;
     }
   };
 

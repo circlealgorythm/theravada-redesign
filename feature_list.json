@@ -79,13 +79,13 @@
       "title": "Единая шапка, подвал, мобильное меню, переключатель тем и быстрый поиск",
       "user_visible_behavior": "Все страницы имеют общую адаптивную шапку, подвал с картой разделов и ссылкой на форум/оригинал, мобильный drawer и мгновенный клиентский поиск по суттам и статьям в нативном dialog.",
       "skills": ["impeccable", "modern-web-guidance", "emil-design-eng", "mobile-native"],
-      "status": "not_started",
+      "status": "passing",
       "verification": [
         "Проверить открытие/закрытие поиска (Ctrl+K / кнопка) и фильтрацию по реальным суттам и темам",
         "Проверить клавиатурную навигацию (Tab, Esc, возврат фокуса) и мобильное меню на ширине 390px",
         "Выполнить pnpm astro check && pnpm build"
       ],
-      "evidence": "",
+      "evidence": "Implemented shared chrome in BaseLayout.astro: Header.astro (sticky paper header, Dhammacakka mark, 4 editorial nav links with aria-current, Search button with Ctrl+K hint, desktop ThemeSwitcher, and native modal <dialog id='mobile-nav-dialog' closedby='any'> mobile drawer with 100dvh, safe-area insets, and Safari closedby fallback), Footer.astro (prototype map, 5 Nikayas from collection, real external links to theravada.ru & forum.theravada.ru), ThemeSwitcher.astro (synced across header/drawer/footer), and SearchDialog.astro (native modal <dialog id='site-search-dialog' closedby='any'>, zero open/close animation, build-time UTF-8 search index of 13 real items from suttas/articles/nikayas with Pali diacritic & Russian ё->е normalization, type filters, safe DOM <mark> highlighting, and empty state with suggestion chips). Static checks: impeccable detect --json returned [] (0 findings); 0 hardcoded CSS color literals outside :root. Browser verification on http://127.0.0.1:4321 (1440×900 & 390×844): 0 console errors, 0 horizontal overflow, Ctrl+K & click search open/close with real queries ('метта' -> Снп 1.8, 'dhammacakka' -> СН 56.11, 'прибежище' -> article, empty state -> 'Калама' -> АН 3.65, tabs 5/3/5/13), ArrowDown/Tab/Esc keyboard nav with focus return to invoker, 44px+ mobile tap targets, mobile drawer Esc/aria-expanded/focus return, Night theme switch inside drawer, and drawer-to-search handoff. pnpm astro check (15 files: 0 errors/warnings/hints), pnpm build, and init.ps1 exited 0.",
       "notes": "Использовать нативный <dialog> и минимальный JS."
     },
     {
