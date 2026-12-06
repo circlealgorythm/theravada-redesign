@@ -1,0 +1,61 @@
+---
+import '../styles/global.css';
+
+export interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Тхеравада.ру — русскоязычная библиотека и переводы Палийского канона.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="#FAF6EE"
+      media="(prefers-color-scheme: light)"
+      data-theme-color="light"
+    />
+    <meta
+      name="theme-color"
+      content="#171411"
+      media="(prefers-color-scheme: dark)"
+      data-theme-color="dark"
+    />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theravada-theme');
+          if (saved !== 'day' && saved !== 'sepia' && saved !== 'night') return;
+          document.documentElement.dataset.theme = saved;
+          const scheme = saved === 'night' ? 'dark' : 'light';
+          const color =
+            saved === 'night' ? '#171411' : saved === 'sepia' ? '#F0E5D1' : '#FAF6EE';
+          const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+          if (schemeMeta) schemeMeta.setAttribute('content', scheme);
+          const colorMetas = document.querySelectorAll('meta[name="theme-color"][data-theme-color]');
+          for (const el of colorMetas) {
+            el.setAttribute('content', color);
+          }
+        } catch {
+          // Graceful degradation if localStorage is blocked
+        }
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Перейти к содержимому</a>
+    <slot />
+  </body>
+</html>

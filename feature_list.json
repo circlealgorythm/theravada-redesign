@@ -47,13 +47,13 @@
       "title": "Дизайн-система «Современная книжная классика» (DESIGN.md + tokens.css + 3 темы)",
       "user_visible_behavior": "Создана система токенов для трёх тем (День/бумага, Тёплая сепия, Ночь), кириллической книжной типографики (антиква + гротеск) и безмигающего переключения темы с синхронизацией meta theme-color.",
       "skills": ["impeccable", "modern-web-guidance", "mobile-native"],
-      "status": "not_started",
+      "status": "passing",
       "verification": [
         "Наличие DESIGN.md с зафиксированными режимами Read/Operate/Persuade и палитрами 3 тем",
         "Наличие src/styles/tokens.css и базового reset/typography.css без жёстко зашитых цветов вне :root",
         "Проверка переключения День/Сепия/Ночь без FOUC при перезагрузке и проверка pnpm build"
       ],
-      "evidence": "",
+      "evidence": "DESIGN.md + .impeccable/design.json authored (Read/Operate/Persuade + 3 themes WCAG AA+ verified: text >=5.39:1, primary ink 12.62-15.34:1, borders >=3.11:1). Self-hosted @fontsource-variable/literata (opsz) + @fontsource-variable/source-sans-3 (Cyrillic + standard Pali diacritics ā ī ū ṭ ḍ ṇ ṅ ñ ḷ ṃ). Static CSS audit: 0 hardcoded colors outside :root across reset.css, typography.css, global.css, index.astro. impeccable detect --json returned [] (0 findings). Browser verification on http://127.0.0.1:4321 confirmed 7 local .woff2 fonts HTTP 200, 0 console errors, synchronous data-theme + meta[name='theme-color'] (#FAF6EE/#F0E5D1/#171411) + meta[name='color-scheme'] sync across Day/Sepia/Night, immediate persistence across full reloads without FOUC, and clean 390px mobile layout. pnpm astro check (0 errors/warnings/hints), pnpm build, and init.ps1 exited 0.",
       "notes": "Использовать impeccable new-work/typeset; не использовать hallmark/design-taste-frontend."
     },
     {

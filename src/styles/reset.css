@@ -1,0 +1,185 @@
+@layer reset {
+  :where(html, body, main, section, article, aside, header, footer, nav, div, figure, figcaption, blockquote, pre, ul, ol, li, dl, dt, dd, h1, h2, h3, h4, h5, h6, p, form, fieldset, legend, label, input, textarea, select, button, table, thead, tbody, tr, th, td, dialog) {
+    box-sizing: border-box;
+  }
+
+  body,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  figure,
+  blockquote,
+  dl,
+  dd {
+    margin: 0;
+  }
+
+  img,
+  picture,
+  svg,
+  video,
+  canvas {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  input,
+  button,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  ul[role='list'],
+  ol[role='list'] {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-ui);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    accent-color: var(--color-accent);
+    scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
+    scrollbar-width: auto;
+  }
+
+  body {
+    min-block-size: 100dvh;
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    text-align: start;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-selection-bg);
+    color: var(--color-selection-ink);
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--color-accent);
+  }
+
+  /* Prevent iOS Safari auto-zoom on touch inputs without disabling pinch zoom */
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: var(--text-input);
+    }
+  }
+
+  /* Eliminate 300ms double-tap delay on interactive elements */
+  a,
+  button,
+  summary,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  /* Prevent accidental long-press text selection only on controls, never on body copy */
+  button,
+  [role='button'] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  a {
+    color: var(--color-accent);
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.18em;
+    transition: color var(--duration-press) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      color: var(--color-accent-hover);
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 3px;
+  }
+
+  :target {
+    scroll-margin-block-start: var(--space-2xl);
+  }
+
+  hr {
+    border: 0;
+    border-block-start: 1px solid var(--color-border);
+    margin-block: var(--space-xl);
+  }
+
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .skip-link {
+    position: fixed;
+    inset-block-start: var(--space-sm);
+    inset-inline-start: var(--space-sm);
+    z-index: var(--z-popover);
+    padding: var(--space-xs) var(--space-md);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface-elevated);
+    color: var(--color-ink);
+    font-family: var(--font-ui);
+    font-size: var(--text-ui);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  @media print {
+    body {
+      background-color: var(--color-bg);
+      color: var(--color-ink);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+    }
+  }
+}

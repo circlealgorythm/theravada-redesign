@@ -1,0 +1,289 @@
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+
+    /* Palette — Day (Рисовая бумага, default light) */
+    --color-bg: #faf6ee;
+    --color-surface: #f3ece0;
+    --color-surface-elevated: #fffdf8;
+    --color-surface-subtle: #eae0cf;
+
+    --color-ink: #231e18;
+    --color-ink-secondary: #4f463b;
+    --color-ink-muted: #63594d;
+
+    --color-accent: #8f4a18;
+    --color-accent-hover: #6f360e;
+    --color-accent-subtle: #f4e4d1;
+    --color-accent-ink: #fffdf8;
+
+    --color-secondary: #2f5d46;
+
+    --color-border: #ddd2c0;
+    --color-border-strong: #8d7e6a;
+    --color-focus-ring: #8f4a18;
+
+    --color-selection-bg: #eed5b3;
+    --color-selection-ink: #231e18;
+    --color-scrollbar-thumb: #9e8f7b;
+    --color-scrollbar-track: #f3ece0;
+
+    /* Shadows — used only on floating Popover / Dialog layers */
+    --shadow-popover:
+      0 8px 24px -6px rgba(35, 30, 24, 0.14),
+      0 2px 6px -2px rgba(35, 30, 24, 0.08);
+    --shadow-dialog:
+      0 20px 48px -12px rgba(23, 20, 17, 0.24),
+      0 4px 12px -4px rgba(23, 20, 17, 0.12);
+    --color-backdrop: rgba(23, 20, 17, 0.48);
+
+    /* Typography families */
+    --font-serif: 'Literata Variable', Georgia, 'Times New Roman', serif;
+    --font-ui: 'Source Sans 3 Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    /* Typography scale (rem / fluid clamp with max <= 2.5x min for WCAG 1.4.4 zoom) */
+    --text-display: clamp(2rem, 1.55rem + 1.8vw, 3rem);
+    --text-headline: clamp(1.5rem, 1.28rem + 0.9vw, 2.05rem);
+    --text-title: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem);
+    --text-body: 1.125rem;
+    --text-input: 1rem;
+    --text-ui: 0.9375rem;
+    --text-label: 0.8125rem;
+
+    /* Reading column defaults (compensated automatically in Night theme) */
+    --reader-font-scale: 1;
+    --reader-line-height-offset: 0;
+    --reading-line-height: 1.72;
+    --reading-letter-spacing: 0em;
+    --reading-font-weight: 400;
+
+    /* Measures & containers */
+    --measure-reading: 62ch;
+    --container-narrow: 46rem;
+    --container-max: 72rem;
+    --gutter-inline: clamp(1rem, 3vw, 2rem);
+
+    /* Spacing scale */
+    --space-2xs: 0.25rem;
+    --space-xs: 0.5rem;
+    --space-sm: 0.75rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+    --space-2xl: 3rem;
+    --space-3xl: 4.5rem;
+
+    /* Radii */
+    --radius-xs: 0.25rem;
+    --radius-sm: 0.375rem;
+    --radius-md: 0.625rem;
+    --radius-lg: 0.875rem;
+    --radius-pill: 9999px;
+
+    /* Motion */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-press: 110ms;
+    --duration-ui: 180ms;
+
+    /* Safe-area insets (requires viewport-fit=cover) */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+
+    /* Layering */
+    --z-sticky: 20;
+    --z-header: 40;
+    --z-drawer: 60;
+    --z-popover: 80;
+
+    &:has(> head > meta[name='color-scheme'][content='light']) {
+      color-scheme: light;
+    }
+
+    &:has(> head > meta[name='color-scheme'][content='dark']) {
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme='day'] {
+    color-scheme: light;
+  }
+
+  :root[data-theme='sepia'] {
+    color-scheme: light;
+
+    --color-bg: #f0e5d1;
+    --color-surface: #e6d8be;
+    --color-surface-elevated: #f6eddc;
+    --color-surface-subtle: #dac9aa;
+
+    --color-ink: #2b2118;
+    --color-ink-secondary: #524233;
+    --color-ink-muted: #625140;
+
+    --color-accent: #823f12;
+    --color-accent-hover: #622d0a;
+    --color-accent-subtle: #e3cca9;
+    --color-accent-ink: #faf3e6;
+
+    --color-secondary: #2b523e;
+
+    --color-border: #cbb99b;
+    --color-border-strong: #7d6a51;
+    --color-focus-ring: #823f12;
+
+    --color-selection-bg: #dec093;
+    --color-selection-ink: #2b2118;
+    --color-scrollbar-thumb: #8f7b60;
+    --color-scrollbar-track: #e6d8be;
+
+    --shadow-popover:
+      0 8px 24px -6px rgba(43, 33, 24, 0.16),
+      0 2px 6px -2px rgba(43, 33, 24, 0.1);
+    --shadow-dialog:
+      0 20px 48px -12px rgba(43, 33, 24, 0.28),
+      0 4px 12px -4px rgba(43, 33, 24, 0.14);
+    --color-backdrop: rgba(43, 33, 24, 0.5);
+  }
+
+  :root[data-theme='night'] {
+    color-scheme: dark;
+
+    --color-bg: #171411;
+    --color-surface: #211c18;
+    --color-surface-elevated: #2a241e;
+    --color-surface-subtle: #332c24;
+
+    --color-ink: #eae1d3;
+    --color-ink-secondary: #c2b5a3;
+    --color-ink-muted: #a59784;
+
+    --color-accent: #e29d54;
+    --color-accent-hover: #f0b472;
+    --color-accent-subtle: #3a2a1b;
+    --color-accent-ink: #171411;
+
+    --color-secondary: #7cb896;
+
+    --color-border: #362e26;
+    --color-border-strong: #7d6e5d;
+    --color-focus-ring: #e29d54;
+
+    --color-selection-bg: #4c3620;
+    --color-selection-ink: #faf4ea;
+    --color-scrollbar-thumb: #6f6253;
+    --color-scrollbar-track: #211c18;
+
+    --shadow-popover:
+      0 10px 28px -6px rgba(0, 0, 0, 0.52),
+      0 2px 8px -2px rgba(0, 0, 0, 0.36);
+    --shadow-dialog:
+      0 24px 56px -12px rgba(0, 0, 0, 0.68),
+      0 6px 16px -4px rgba(0, 0, 0, 0.44);
+    --color-backdrop: rgba(10, 8, 6, 0.68);
+
+    /* Perceptual compensation for light text on dark ground */
+    --reading-line-height: 1.78;
+    --reading-letter-spacing: 0.008em;
+    --reading-font-weight: 420;
+  }
+
+  /* Follow OS dark mode automatically when no manual override is stored (works even without JS) */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      --color-bg: #171411;
+      --color-surface: #211c18;
+      --color-surface-elevated: #2a241e;
+      --color-surface-subtle: #332c24;
+
+      --color-ink: #eae1d3;
+      --color-ink-secondary: #c2b5a3;
+      --color-ink-muted: #a59784;
+
+      --color-accent: #e29d54;
+      --color-accent-hover: #f0b472;
+      --color-accent-subtle: #3a2a1b;
+      --color-accent-ink: #171411;
+
+      --color-secondary: #7cb896;
+
+      --color-border: #362e26;
+      --color-border-strong: #7d6e5d;
+      --color-focus-ring: #e29d54;
+
+      --color-selection-bg: #4c3620;
+      --color-selection-ink: #faf4ea;
+      --color-scrollbar-thumb: #6f6253;
+      --color-scrollbar-track: #211c18;
+
+      --shadow-popover:
+        0 10px 28px -6px rgba(0, 0, 0, 0.52),
+        0 2px 8px -2px rgba(0, 0, 0, 0.36);
+      --shadow-dialog:
+        0 24px 56px -12px rgba(0, 0, 0, 0.68),
+        0 6px 16px -4px rgba(0, 0, 0, 0.44);
+      --color-backdrop: rgba(10, 8, 6, 0.68);
+
+      --reading-line-height: 1.78;
+      --reading-letter-spacing: 0.008em;
+      --reading-font-weight: 420;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :root,
+    :root[data-theme='day'],
+    :root[data-theme='sepia'],
+    :root[data-theme='night'] {
+      --color-bg: Canvas;
+      --color-surface: Canvas;
+      --color-surface-elevated: Canvas;
+      --color-surface-subtle: Canvas;
+      --color-ink: CanvasText;
+      --color-ink-secondary: CanvasText;
+      --color-ink-muted: GrayText;
+      --color-accent: LinkText;
+      --color-accent-hover: LinkText;
+      --color-accent-subtle: Highlight;
+      --color-accent-ink: HighlightText;
+      --color-secondary: CanvasText;
+      --color-border: ButtonBorder;
+      --color-border-strong: CanvasText;
+      --color-focus-ring: Highlight;
+      --shadow-popover: none;
+      --shadow-dialog: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --duration-press: 0ms;
+      --duration-ui: 0ms;
+    }
+  }
+
+  @media print {
+    :root,
+    :root[data-theme='day'],
+    :root[data-theme='sepia'],
+    :root[data-theme='night'] {
+      --color-bg: #ffffff;
+      --color-surface: #ffffff;
+      --color-surface-elevated: #ffffff;
+      --color-surface-subtle: #f5f5f5;
+      --color-ink: #000000;
+      --color-ink-secondary: #222222;
+      --color-ink-muted: #444444;
+      --color-accent: #000000;
+      --color-accent-hover: #000000;
+      --color-accent-subtle: #f0f0f0;
+      --color-accent-ink: #000000;
+      --color-secondary: #222222;
+      --color-border: #cccccc;
+      --color-border-strong: #666666;
+      --shadow-popover: none;
+      --shadow-dialog: none;
+    }
+  }
+}

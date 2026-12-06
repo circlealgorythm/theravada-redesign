@@ -1,0 +1,139 @@
+@layer typography {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    color: var(--color-ink);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .text-display,
+  h1 {
+    font-size: var(--text-display);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .text-headline,
+  h2 {
+    font-size: var(--text-headline);
+    font-weight: 600;
+    line-height: 1.22;
+    letter-spacing: -0.015em;
+  }
+
+  .text-title,
+  h3 {
+    font-size: var(--text-title);
+    font-weight: 600;
+    line-height: 1.32;
+    letter-spacing: -0.008em;
+  }
+
+  h4 {
+    font-size: var(--text-body);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .text-ui {
+    font-family: var(--font-ui);
+    font-size: var(--text-ui);
+    line-height: 1.5;
+  }
+
+  .text-label {
+    font-family: var(--font-ui);
+    font-size: var(--text-label);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+    color: var(--color-ink-muted);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Long-form book reading column (suttas & articles) */
+  .prose {
+    max-inline-size: var(--measure-reading);
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-size: calc(var(--text-body) * var(--reader-font-scale));
+    font-weight: var(--reading-font-weight);
+    line-height: calc(var(--reading-line-height) + var(--reader-line-height-offset));
+    letter-spacing: var(--reading-letter-spacing);
+    font-size-adjust: from-font;
+    color: var(--color-ink);
+    overflow-wrap: break-word;
+  }
+
+  @supports not (font-size-adjust: from-font) {
+    .prose {
+      line-height: calc(var(--reading-line-height) + var(--reader-line-height-offset) + 0.04);
+    }
+  }
+
+  .prose :where(p, li, blockquote) {
+    text-wrap: pretty;
+  }
+
+  .prose > :where(p, ul, ol, blockquote, figure, pre, dl):not(:last-child) {
+    margin-block-end: 1.1em;
+  }
+
+  .prose > :where(h2, h3, h4) {
+    margin-block-start: 2.25em;
+    margin-block-end: 0.65em;
+  }
+
+  .prose > :where(h2, h3, h4):first-child {
+    margin-block-start: 0;
+  }
+
+  .prose :where(ul, ol) {
+    padding-inline-start: 1.5em;
+  }
+
+  .prose li:not(:last-child) {
+    margin-block-end: 0.45em;
+  }
+
+  /* Book quotation & Pali verse (gatha) styling with subtle 1px rule */
+  .prose blockquote,
+  .prose .gatha {
+    padding-inline-start: var(--space-lg);
+    border-inline-start: 1px solid var(--color-border-strong);
+    color: var(--color-ink-secondary);
+  }
+
+  .prose .gatha {
+    font-style: italic;
+    margin-block: var(--space-lg);
+  }
+
+  .pali,
+  :lang(pi) {
+    font-style: italic;
+  }
+
+  .prose sup {
+    font-family: var(--font-ui);
+    font-size: 0.72em;
+    line-height: 0;
+    vertical-align: super;
+  }
+
+  .prose small,
+  .prose figcaption {
+    font-family: var(--font-ui);
+    font-size: var(--text-label);
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+  }
+}

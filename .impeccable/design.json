@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T01:20:00+03:00",
+  "title": "Design System: Тхеравада.ру — Современная книжная классика",
+  "extensions": {
+    "colorMeta": {
+      "day-bg": {
+        "role": "neutral",
+        "displayName": "Рисовая бумага (День)",
+        "canonical": "#FAF6EE",
+        "tonalRamp": ["#231E18", "#3D352B", "#5B5043", "#7C6E5D", "#A1927F", "#C8BCA8", "#EAE0CF", "#FAF6EE"]
+      },
+      "day-accent": {
+        "role": "primary",
+        "displayName": "Приглушённый шафран",
+        "canonical": "#8F4A18",
+        "tonalRamp": ["#321706", "#4E250A", "#6F360E", "#8F4A18", "#B36228", "#D1864E", "#E9BE96", "#F7E7D6"]
+      },
+      "day-secondary": {
+        "role": "secondary",
+        "displayName": "Лист Бодхи",
+        "canonical": "#2F5D46",
+        "tonalRamp": ["#13281D", "#1E3E2E", "#2F5D46", "#427A5E", "#5F987A", "#85B79C", "#B4D6C3", "#E2F0E8"]
+      },
+      "sepia-bg": {
+        "role": "neutral",
+        "displayName": "Тёплый пергамент (Сепия)",
+        "canonical": "#F0E5D1",
+        "tonalRamp": ["#2B2118", "#443527", "#625140", "#846F5A", "#A8937B", "#CBB99B", "#E6D8BE", "#F0E5D1"]
+      },
+      "night-bg": {
+        "role": "neutral",
+        "displayName": "Тёплый ночной сланец (Ночь)",
+        "canonical": "#171411",
+        "tonalRamp": ["#171411", "#211C18", "#2A241E", "#362E26", "#584D41", "#847666", "#B5A794", "#EAE1D3"]
+      },
+      "night-accent": {
+        "role": "primary",
+        "displayName": "Светлый шафран (Ночь)",
+        "canonical": "#E29D54",
+        "tonalRamp": ["#3A2A1B", "#5C3D1E", "#855627", "#AF7336", "#D08B43", "#E29D54", "#F0B472", "#FADBC0"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Главные заголовки страниц (h1), оптический размер opsz." },
+      "headline": { "displayName": "Headline", "purpose": "Заголовки разделов и глав сутт (h2)." },
+      "title": { "displayName": "Title", "purpose": "Названия сутт в каталоге и подзаголовки (h3)." },
+      "body": { "displayName": "Body / Prose", "purpose": "Основной книжный текст сутт и статей, мера 62ch." },
+      "ui": { "displayName": "UI Sans", "purpose": "Навигация, фильтры Канона, поиск и формы." },
+      "label": { "displayName": "Label", "purpose": "Метки Никай, ссылки на сноски и метаданные." }
+    },
+    "shadows": [
+      { "name": "popover", "value": "0 8px 24px -6px rgba(35, 30, 24, 0.14), 0 2px 6px -2px rgba(35, 30, 24, 0.08)", "purpose": "Всплывающие сноски (Popover API) и компактные меню." },
+      { "name": "dialog", "value": "0 20px 48px -12px rgba(23, 20, 17, 0.24), 0 4px 12px -4px rgba(23, 20, 17, 0.12)", "purpose": "Нативный диалог быстрого поиска (<dialog>)." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Мягкое экспоненциальное замедление для переходов и нажатий." },
+      { "name": "duration-press", "value": "110ms", "purpose": "Мгновенный тактильный отклик :active на кнопках." },
+      { "name": "duration-ui", "value": "180ms", "purpose": "Спокойное появление Popover/Dialog без визуального шума." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "390px" },
+      { "name": "tablet", "value": "768px" },
+      { "name": "desktop", "value": "1024px" },
+      { "name": "wide", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Основное действие (переход к чтению Канона или вводному разделу).",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Открыть Палийский канон</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-block-size: 2.75rem; padding: 0.625rem 1.25rem; border: 1px solid transparent; border-radius: var(--radius-sm); background: var(--color-accent); color: var(--color-accent-ink); font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 600; cursor: pointer; touch-action: manipulation; user-select: none; transition: background-color var(--duration-press) var(--ease-out), transform var(--duration-press) var(--ease-out); } @media (hover: hover) and (pointer: fine) { .ds-btn-primary:hover { background: var(--color-accent-hover); } } .ds-btn-primary:active { transform: scale(0.985); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Вторичное действие на тональной поверхности с контрастной границей.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">С чего начать</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-block-size: 2.75rem; padding: 0.625rem 1.125rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 500; cursor: pointer; touch-action: manipulation; user-select: none; transition: background-color var(--duration-press) var(--ease-out), transform var(--duration-press) var(--ease-out); } @media (hover: hover) and (pointer: fine) { .ds-btn-secondary:hover { background: var(--color-surface-subtle); } } .ds-btn-secondary:active { transform: scale(0.985); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 3px; }"
+    },
+    {
+      "name": "Theme Switcher",
+      "kind": "custom",
+      "refersTo": "theme-segment",
+      "description": "Переключатель трёх режимов чтения: День, Сепия, Ночь.",
+      "html": "<div class=\"ds-theme-group\" role=\"group\" aria-label=\"Режим чтения\"><button class=\"ds-theme-btn\" type=\"button\" aria-pressed=\"true\">День</button><button class=\"ds-theme-btn\" type=\"button\" aria-pressed=\"false\">Сепия</button><button class=\"ds-theme-btn\" type=\"button\" aria-pressed=\"false\">Ночь</button></div>",
+      "css": ".ds-theme-group { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface); } .ds-theme-btn { min-block-size: 2.25rem; padding: 0.375rem 0.875rem; border: 1px solid transparent; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink-secondary); font-family: var(--font-ui); font-size: 0.875rem; font-weight: 500; cursor: pointer; touch-action: manipulation; user-select: none; } .ds-theme-btn[aria-pressed=\"true\"] { background: var(--color-surface-elevated); border-color: var(--color-border); color: var(--color-ink); font-weight: 600; } .ds-theme-btn:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "button-secondary",
+      "description": "Поле фильтрации Канона и поиска с размером шрифта >=16px на мобильных.",
+      "html": "<input class=\"ds-input\" type=\"search\" placeholder=\"Поиск сутты по названию или номеру (например, ДН 22)\" />",
+      "css": ".ds-input { inline-size: 100%; min-block-size: 2.75rem; padding: 0.625rem 0.875rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-surface-elevated); color: var(--color-ink); caret-color: var(--color-accent); font-family: var(--font-ui); font-size: 1rem; line-height: 1.4; } .ds-input::placeholder { color: var(--color-ink-muted); } .ds-input:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; border-color: var(--color-accent); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Тихая библиотека на рисовой бумаге",
+    "overview": "Дизайн-система развивает узнаваемый тёплый, охристо-бумажный характер оригинального theravada.ru в современную книжную цифровую библиотеку. Интерфейс служит тексту и читателю: в центре — глубокое, спокойное чтение переводов Палийского канона на любом экране (от 320px до 1440px) без зрительного шума, глянца и маркетинговых клише.",
+    "keyCharacteristics": [
+      "Тёплые бумажные и чернильные тона, наследующие традицию theravada.ru с проверенным контрастом WCAG AA+ во всех трёх темах.",
+      "Локально подключённые вариативные шрифты (Literata Variable с оптическим размером opsz + Source Sans 3 Variable) с полной поддержкой русской кириллицы и палийской диакритики.",
+      "Переключение тем (День / Тёплая сепия / Ночь + системный режим) без мерцания (FOUC) и с синхронизацией meta theme-color и color-scheme.",
+      "Тональная глубина поверхностей и тонкие книжные разделители вместо тяжёлых теней; тач-дружественные контролы от 44px и защита от sticky hover."
+    ],
+    "rules": [
+      { "name": "The Saffron Restraint Rule", "body": "Приглушённый шафран занимает не более 10% площади экрана: он указывает на действие, ссылку или сноску, но никогда не заливает крупные декоративные блоки.", "section": "colors" },
+      { "name": "The Zero-Literal CSS Rule", "body": "Все цветовые литералы объявляются исключительно внутри :root (и тем на :root) в src/styles/tokens.css; остальные таблицы стилей используют только семантические CSS-переменные, currentColor, transparent и inherit.", "section": "colors" },
+      { "name": "The Night Perceptual Compensation Rule", "body": "В тёмной теме (night) светлый текст на тёмном фоне автоматически получает чуть больший интерлиньяж (1.78 против 1.72), лёгкую разрядку (0.008em) и усиление веса вариативной оси (font-weight: 420).", "section": "typography" },
+      { "name": "The Flat-By-Default Rule", "body": "Обычные блоки, строки каталога и панели в покое не имеют теней — их разделяют тон бумаги и тонкая 1px линия переплёта.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do храните все цвета исключительно в :root файла src/styles/tokens.css и проверяйте контраст новых пар во всех трёх темах (day, sepia, night).",
+      "Do оборачивайте все правила :hover в @media (hover: hover) and (pointer: fine) и добавляйте :active для мгновенного отклика на тач-экранах.",
+      "Do используйте единицы rem для размеров шрифтов, безразмерные числа для line-height и min-block-size вместо жёсткого height для текстовых элементов.",
+      "Do применяйте 100dvh для мобильных меню/диалогов, 100svh для первого экрана и env(safe-area-inset-*) в связке с viewport-fit=cover.",
+      "Do оставляйте user-select: text на всём текстовом контенте сутт и статей, применяя user-select: none только на кнопках и контролах интерфейса."
+    ],
+    "donts": [
+      "Don't используйте чисто белый #FFFFFF или чисто чёрный #000000 фон, холодные неоновые акценты или градиентный текст.",
+      "Don't ставьте декоративные eyebrow-лейблы (kickers) над заголовками, цветные border-left толще 1px или жёсткие оффсетные тени.",
+      "Don't блокируйте масштабирование страницы (user-scalable=no, maximum-scale=1) и не задавайте размер шрифта полей ввода меньше 16px на мобильных экранах.",
+      "Don't применяйте scrollbar-width: thin, text-align: justify без переносов или глобальный сброс * { margin: 0; padding: 0; }.",
+      "Don't добавляйте выдуманные цитаты, переводы или декоративные шрифты, не поддерживающие русскую кириллицу и палийскую диакритику."
+    ]
+  }
+}

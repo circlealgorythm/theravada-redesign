@@ -1,22 +1,245 @@
 ---
-const pageTitle = 'Тхеравада.ру — Учение Будды';
-const pageDescription =
-  'Библиотека и переводы Палийского канона на русском языке — статический прототип на Astro.';
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={pageDescription} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{pageTitle}</title>
-  </head>
-  <body>
-    <main>
-      <h1>Тхеравада.ру</h1>
-      <p>Базовый каркас статического сайта Astro (SSG) успешно собран.</p>
-    </main>
-  </body>
-</html>
+<BaseLayout
+  title="Тхеравада.ру — Учение Будды"
+  description="Дизайн-система «Современная книжная классика» для русскоязычной библиотеки Палийского канона."
+>
+  <main id="main-content" class="ds-page">
+    <header class="ds-header">
+      <div class="ds-header-copy">
+        <h1>Тхеравада.ру</h1>
+        <p class="ds-subtitle text-ui">
+          Буддизм южной традиции — дизайн-система «Современная книжная классика» (этап F-02)
+        </p>
+      </div>
+
+      <div class="ds-controls" aria-label="Настройка режима чтения">
+        <div class="theme-switcher" role="group" aria-label="Режим освещения">
+          <button class="theme-btn" type="button" data-theme-option="day" aria-pressed="false">
+            День
+          </button>
+          <button class="theme-btn" type="button" data-theme-option="sepia" aria-pressed="false">
+            Сепия
+          </button>
+          <button class="theme-btn" type="button" data-theme-option="night" aria-pressed="false">
+            Ночь
+          </button>
+        </div>
+        <button class="btn-reset-theme" type="button" data-theme-option="system" aria-pressed="false">
+          Системная
+        </button>
+        <span class="text-label ds-theme-readout" aria-live="polite">
+          Активно: <span data-theme-status>День</span>
+        </span>
+      </div>
+    </header>
+
+    <section class="ds-specimen prose" aria-labelledby="specimen-heading">
+      <h2 id="specimen-heading">Книжная типографика и палийская диакритика</h2>
+      <p>
+        Колонка чтения ограничена мерой <code>62ch</code> на базе вариативной антиквы
+        <strong>Literata Variable</strong> с оптическим размером и гуманистического гротеска
+        <strong>Source Sans 3 Variable</strong>. Оба шрифта локально собраны в статику без внешних
+        запросов и корректно отображают русскую кириллицу и палийские названия разделов Канона:
+        <span class="pali" lang="pi">Dīgha Nikāya</span>,
+        <span class="pali" lang="pi">Majjhima Nikāya</span>,
+        <span class="pali" lang="pi">Saṃyutta Nikāya</span>,
+        <span class="pali" lang="pi">Aṅguttara Nikāya</span>,
+        <span class="pali" lang="pi">Khuddaka Nikāya</span> и
+        <span class="pali" lang="pi">Mahāsatipaṭṭhāna Sutta</span>.
+      </p>
+      <blockquote class="gatha">
+        Проверка книжной строфы (гатхи) и тонкой вертикальной линии переплёта в трёх режимах
+        освещения: рисовая бумага, тёплая сепия и ночной сланец.
+      </blockquote>
+    </section>
+
+    <section class="ds-swatches" aria-labelledby="swatches-heading">
+      <h2 id="swatches-heading" class="text-title">Семантические поверхности и акценты</h2>
+      <ul class="swatch-grid" role="list">
+        <li class="swatch swatch-bg">
+          <span class="text-label">Фон</span>
+          <span class="text-ui">Основной лист</span>
+        </li>
+        <li class="swatch swatch-surface">
+          <span class="text-label">Поверхность</span>
+          <span class="text-ui">Тональный блок</span>
+        </li>
+        <li class="swatch swatch-elevated">
+          <span class="text-label">Приподнятый слой</span>
+          <span class="text-ui">Сноска / Поиск</span>
+        </li>
+        <li class="swatch swatch-accent">
+          <span class="text-label">Акцент</span>
+          <span class="text-ui">Приглушённый шафран</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    import { bindThemeControls } from '../scripts/theme';
+    bindThemeControls();
+  </script>
+</BaseLayout>
+
+<style>
+  @layer components {
+    .ds-page {
+      max-inline-size: var(--container-narrow);
+      margin-inline: auto;
+      padding-block: var(--space-2xl);
+      padding-inline: calc(var(--gutter-inline) + var(--safe-left))
+        calc(var(--gutter-inline) + var(--safe-right));
+    }
+
+    .ds-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      padding-block-end: var(--space-xl);
+      border-block-end: 1px solid var(--color-border);
+      margin-block-end: var(--space-xl);
+    }
+
+    .ds-header-copy {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .ds-subtitle {
+      color: var(--color-ink-secondary);
+    }
+
+    .ds-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .theme-switcher {
+      display: inline-flex;
+      gap: var(--space-2xs);
+      padding: var(--space-2xs);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-pill);
+      background-color: var(--color-surface);
+    }
+
+    .theme-btn {
+      min-block-size: 2.75rem;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid transparent;
+      border-radius: var(--radius-pill);
+      color: var(--color-ink-secondary);
+      font-family: var(--font-ui);
+      font-size: var(--text-ui);
+      font-weight: 500;
+      transition:
+        background-color var(--duration-press) var(--ease-out),
+        color var(--duration-press) var(--ease-out),
+        transform var(--duration-press) var(--ease-out);
+    }
+
+    .theme-btn[aria-pressed='true'] {
+      background-color: var(--color-surface-elevated);
+      border-color: var(--color-border-strong);
+      color: var(--color-ink);
+      font-weight: 600;
+    }
+
+    .btn-reset-theme {
+      min-block-size: 2.75rem;
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-surface);
+      color: var(--color-ink-secondary);
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 600;
+      transition:
+        background-color var(--duration-press) var(--ease-out),
+        transform var(--duration-press) var(--ease-out);
+    }
+
+    .btn-reset-theme[aria-pressed='true'] {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .theme-btn:hover:not([aria-pressed='true']) {
+        background-color: var(--color-surface-subtle);
+        color: var(--color-ink);
+      }
+
+      .btn-reset-theme:hover {
+        background-color: var(--color-surface-subtle);
+        color: var(--color-ink);
+      }
+    }
+
+    .theme-btn:active,
+    .btn-reset-theme:active {
+      transform: scale(0.98);
+    }
+
+    .ds-theme-readout {
+      margin-inline-start: auto;
+    }
+
+    .ds-specimen {
+      margin-block-end: var(--space-2xl);
+    }
+
+    .ds-swatches {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding-block-start: var(--space-xl);
+      border-block-start: 1px solid var(--color-border);
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .swatch {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+      padding: var(--space-md);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+    }
+
+    .swatch-bg {
+      background-color: var(--color-bg);
+    }
+
+    .swatch-surface {
+      background-color: var(--color-surface);
+    }
+
+    .swatch-elevated {
+      background-color: var(--color-surface-elevated);
+    }
+
+    .swatch-accent {
+      background-color: var(--color-accent);
+      border-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    .swatch-accent .text-label {
+      color: inherit;
+    }
+  }
+</style>
