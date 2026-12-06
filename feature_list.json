@@ -31,13 +31,13 @@
       "title": "Инициализация Astro SSG, TypeScript strict, pnpm и конфиг Vercel",
       "user_visible_behavior": "Проект собирается в чистую статику dist/ на базе Astro (output: 'static'), открывается локально по pnpm dev и содержит vercel.json и tsconfig.json (strict).",
       "skills": ["context7-mcp"],
-      "status": "not_started",
+      "status": "passing",
       "verification": [
         "Выполнить pnpm astro check — 0 ошибок и 0 предупреждений",
         "Выполнить pnpm build — чистая сборка в dist/ без ошибок",
         "Проверить init.ps1 после добавления package.json"
       ],
-      "evidence": "",
+      "evidence": "Astro 6.4.8 (output: 'static', Node >=22.12.0), @astrojs/check 0.9.12, TypeScript 5.9.3 (astro/tsconfigs/strict), vercel.json & pnpm-workspace.yaml configured. Verified: pnpm astro check (Result 3 files: 0 errors, 0 warnings, 0 hints); pnpm build (output: static, 1 page built in dist/index.html + dist/favicon.svg); pnpm dev HTTP 200 on 127.0.0.1:4321; init.ps1 exited 0 (pnpm install --frozen-lockfile + astro check + build).",
       "notes": "Уточнить актуальные версии Astro и конфигов через context7."
     },
     {
