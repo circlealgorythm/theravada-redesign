@@ -4,7 +4,7 @@
 - **Repository root directory:** `c:\Users\circlealgorythm\Documents\доки\Projects\Theravada_site`
 - **Standard startup path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (в bash: `./init.sh`)
 - **Standard verification path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (включает `pnpm install --frozen-lockfile`, `pnpm astro check` и `pnpm build`)
-- **Highest priority unfinished feature:** `F-03` — Контент-коллекции реальных текстов theravada.ru и гравюрные иллюстрации
+- **Highest priority unfinished feature:** `F-04` — Единая шапка, подвал, мобильное меню, переключатель тем и быстрый поиск
 - **Current blocker:** нет
 
 ---
@@ -58,3 +58,23 @@
 - **Commits:** `feat(F-02): add design system (DESIGN.md, tokens, typography, zero-FOUC 3-theme switcher)` (ветка `main`).
 - **Known risks:** В палийской транслитерации использовать стандартный символ ниггахиты `ṃ` (`U+1E43`), который нативно присутствует в `Literata Variable`, вместо `ṁ` (`U+1E41`), отсутствующего в шрифте. Поведение реальных мобильных устройств (iOS Safari notch / 300ms tap / rubber-banding) проверено по коду и потребует финальной проверки на физическом телефоне после деплоя.
 - **Next best action:** В следующей сессии запустить `.\init.ps1`, перевести `F-03` в `"in_progress"`, загрузить реальные UTF-8 тексты с `https://theravada.ru/` (`windows-1251 -> UTF-8`) в Astro Content Collections (`src/content.config.ts`) и сгенерировать 2–3 деликатные книжно-гравюрные иллюстрации через `image-generator`.
+
+---
+
+## Session Record — Session 3 (2026-12-07)
+- **Goal:** Выполнить фичу `F-03` — создать типизированные Astro 6 Content Collections на реальных UTF-8 текстах `theravada.ru` и сгенерировать оптимизированные книжно-гравюрные иллюстрации.
+- **Completed:**
+  - Сверен API Astro 6 Content Collections через MCP `context7` (`defineCollection` из `astro:content`, `glob`/`file` из `astro/loaders`, `z` из `astro/zod` с `z.url()` без предупреждений Zod v4) и создана схема `src/content.config.ts` для 5 коллекций: `suttas`, `articles`, `nikayas`, `updates`, `blessings`.
+  - Загружены вживую с `https://theravada.ru/` и перекодированы `windows-1251 -> UTF-8` с сохранением переводчиков, редакций, примечаний и `legacyUrl`/`originalUrl`:
+    - **5 полных сутт по всем 5 Никаям:** ДН 31 (Сигаловада сутта, пер. Д. А. Ивахненко), МН 61 (Амбалаттхикарахуловада сутта, пер. SV, 3 сноски), СН 56.11 (Дхаммачаккаппаваттана сутта, пер. SV, 1 сноска), АН 3.65 (Калама сутта, пер. SV, 4 сноски), Снп 1.8 (Метта сутта, пер. SV, 10 строф и 27 сносок).
+    - **3 статьи:** «Буддизм Тхеравады» (`o-buddizme-theravady.md`), «Буддизм: С чего начать?» (`s-chego-nachat.md` — все 8 этапов + FAQ), «Частые вопросы по буддизму» (`voprosy-i-otvety.md`).
+    - **Структурные данные:** `src/content/nikayas/nikayas.json` (5 Никай), `src/content/site/updates.json` (5 свежих обновлений 2026 года с `site-news.htm`), `src/content/site/blessings.json` (благословения Дост. Бхиккху Бодхи 2010 и Др. Паллеканде Ратанасары Анунаикатхеры 2013).
+  - Через субагент `image-generator` созданы и через `ffmpeg` оптимизированы в WebP 3 книжно-гравюрные иллюстрации в `src/assets/illustrations/`: `bodhi-branch.webp` (49.8 КБ), `dhammacakka-ornament.webp` (22.2 КБ), `palm-leaf-manuscript.webp` (65.0 КБ).
+- **Verification run:**
+  - Аудит целостности сносок и URL: 5 сутт, 35 сносок, `missingInFm=0`, `unusedInBody=0`; все `originalUrl` указывают на проверенные страницы `https://theravada.ru/`.
+  - Проверка оптимизации гравюр: все 3 WebP-файла в `src/assets/illustrations/` проверены визуально и весят 22.2–65.0 КБ.
+  - `powershell -ExecutionPolicy Bypass -File .\init.ps1`: exit code `0` (`pnpm astro check`: `0 errors, 0 warnings, 0 hints`; `pnpm build`: чистая сборка `dist/`; `4/12 passing`).
+- **Evidence recorded:** в `feature_list.json` фича `F-03` переведена в `"passing"` с зафиксированным `evidence`.
+- **Commits:** `feat(F-03): add real theravada.ru Astro Content Collections and editorial engraving illustrations` (ветка `main`).
+- **Known risks:** Оригинальный сервер `theravada.ru` ограничивает частые параллельные подключения — для скрипта миграции в `F-11` использовать одиночное keep-alive соединение с паузами и очисткой незакрытых Dreamweaver-тегов `<font>`.
+- **Next best action:** В следующей сессии запустить `.\init.ps1`, перевести `F-04` в `"in_progress"` и реализовать единую адаптивную шапку, подвал, мобильный drawer, переключатель тем и мгновенный клиентский поиск по суттам и статьям в нативном `<dialog>` (`Ctrl+K` / кнопка).

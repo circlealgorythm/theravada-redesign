@@ -3,25 +3,25 @@
 ## Currently Verified
 - `F-00` (`passing`): Git (`main`), `.gitignore`, харнесс (`AGENTS.md`, `PRODUCT.md`, `feature_list.json`, `progress.md`, `init.ps1`, `init.sh`, `docs/harness/*`), спека и планы передачи.
 - `F-01` (`passing`): каркас Astro SSG (`astro@^6.4.8`, `@astrojs/check@^0.9.12`, `typescript@^5.9.3`), `astro.config.mjs` (`output: 'static'`), `tsconfig.json` (strict), `vercel.json`, `pnpm-workspace.yaml`.
-- `F-02` (`passing`): дизайн-система «Современная книжная классика» — `DESIGN.md`, `.impeccable/design.json`, `src/styles/{global,tokens,reset,typography}.css`, локальные шрифты `@fontsource-variable/literata` (`opsz`) и `@fontsource-variable/source-sans-3`, контроллер тем `src/scripts/theme.ts` и `src/layouts/BaseLayout.astro` с переключением День/Сепия/Ночь без FOUC и синхронизацией `meta[name="theme-color"]`.
-- Проверки `.\init.ps1`, `pnpm astro check`, `pnpm build`, аудит цветов вне `:root`, `impeccable detect --json` (`[]`) и браузерная проверка 3 тем + reload + 390px пройдены чисто.
+- `F-02` (`passing`): дизайн-система «Современная книжная классика» (`DESIGN.md`, `.impeccable/design.json`, `src/styles/{global,tokens,reset,typography}.css`, `Literata Variable` + `Source Sans 3 Variable`, `src/scripts/theme.ts`, `BaseLayout.astro`).
+- `F-03` (`passing`): типизированные Astro 6 Content Collections (`src/content.config.ts`) на реальных UTF-8 текстах `https://theravada.ru/` — 5 полных сутт по всем 5 Никаям (`ДН 31`, `МН 61`, `СН 56.11`, `АН 3.65`, `Снп 1.8`) с 35 реальными сносками (100% целостность ссылок), 3 статьи («Буддизм Тхеравады», «С чего начать», «Частые вопросы»), 5 Никай (`nikayas.json`), 5 новостей 2026 года (`updates.json`), 2 благословения Учителей (`blessings.json`) + 3 оптимизированные WebP-гравюры в `src/assets/illustrations/` (`bodhi-branch.webp`, `dhammacakka-ornament.webp`, `palm-leaf-manuscript.webp`).
+- Проверки `.\init.ps1`, `pnpm astro check` (`0 errors, 0 warnings, 0 hints`) и `pnpm build` пройдены чисто.
 
 ## Changes This Session
-- Выполнена фича `F-02`: создана полная дизайн-система, локальная кириллическо-палийская книжная типографика и безмигающий механизм трёх тем чтения (День / Тёплая сепия / Ночь + системная тема).
+- Выполнена фича `F-03`: импортированы и верифицированы реальные тексты `theravada.ru` в типизированных Astro Content Collections и подготовлены 3 оптимизированные книжно-гравюрные иллюстрации.
 
 ## Still Broken or Unverified
-- Реальные тексты `theravada.ru` (сутты, статьи, новости, благословения Учителей) и гравюрные иллюстрации ещё не импортированы — это следующая фича `F-03`.
-- Главная страница `src/pages/index.astro` сейчас отображает проверочный экран дизайн-системы `F-02` и будет заменена полноценной главной на этапе `F-05`.
-- Важно для `F-03` и далее: в палийских терминах использовать стандартную ниггахиту `ṃ` (`U+1E43`), нативно входящую в `Literata Variable`, а не `ṁ` (`U+1E41`).
-- Платформенные мобильные эффекты (`viewport-fit=cover`, тач-отклик без 300ms задержки, отсутствие sticky hover) верифицированы по CSS/DOM-коду; физическую проверку на реальном смартфоне провести после деплоя (`F-11`).
+- Продуктовые страницы и навигация (шапка, подвал, мобильный drawer, `<dialog>` поиска, Главная, Каталог Канона, Читалка сутты с Popover-сносками, «С чего начать» и статьи) ещё не построены — это `F-04`…`F-08`.
+- `src/pages/index.astro` всё ещё показывает проверочный экран дизайн-системы `F-02` до `F-05`.
+- Заметка для скрипта миграции (`F-11`): `theravada.ru` имеет ограничение частоты подключений и незакрытые теги `<font>` в Dreamweaver-вёрстке; одиночный keep-alive сокет + очистка `<font>` перед DOM-парсингом решают обе особенности.
 
 ## Next Best Action
 1. Запустить `powershell -ExecutionPolicy Bypass -File .\init.ps1`.
-2. В `feature_list.json` перевести `F-03` в `"in_progress"`.
-3. Спроектировать `src/content.config.ts` (типизированные Astro Content Collections для 5 Никай, 3–5 реальных сутт со сносками, статей «О буддизме Тхеравады» и «С чего начать», новостей, благословений Учителей и поля `legacy_url`), аккуратно перекодировать реальные страницы с `https://theravada.ru/` (`windows-1251 -> UTF-8`) без искажения имён переводчиков и сгенерировать 2–3 деликатные книжно-гравюрные иллюстрации через субагент `image-generator`.
-4. **Не выдумывать** цитаты, сутты или регалии; **не трогать** шаги `verification` в `feature_list.json`.
+2. В `feature_list.json` перевести `F-04` в `"in_progress"`.
+3. Подготовить общую навигационную оболочку (`src/components/Header.astro`, `src/components/Footer.astro`, `src/components/ThemeSwitcher.astro`, `src/components/SearchDialog.astro`, интеграция в `BaseLayout.astro`) с опорой на `impeccable`, `modern-web-guidance` (нативный `<dialog>`), `emil-design-eng` и `mobile-native`: мгновенный поиск по реальным суттам и статьям (`Ctrl+K` / кнопка), клавиатурная навигация (`Tab`, `Esc`, возврат фокуса) и мобильный drawer на `390px`.
+4. **Не трогать** правила `AGENTS.md`, `PRODUCT.md` и критерии `verification` в `feature_list.json`.
 
 ## Commands
 - Полная проверка харнесса, типов и сборки: `powershell -ExecutionPolicy Bypass -File .\init.ps1`
-- Проверка дизайн-детектора: `& "C:\Users\circlealgorythm\.gemini\config\plugins\impeccable\skills\impeccable\scripts\impeccable.cmd" detect --json src/styles src/layouts src/pages`
+- Проверка типов Astro: `pnpm astro check`
 - Локальный dev-сервер: `pnpm dev`

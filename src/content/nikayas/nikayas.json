@@ -1,0 +1,62 @@
+[
+  {
+    "id": "dn",
+    "shortCode": "ДН",
+    "name": "Дигха Никая",
+    "paliName": "Dīgha Nikāya",
+    "meaning": "Собрание длинных проповедей",
+    "structure": "34 сутты · 3 раздела (вагги)",
+    "description": "Дигха Никая («Собрание длинных проповедей») — Никая, в которой собраны 34 сутты наибольшей длины. Разделена на три раздела: Силаккхандхавагга (13 сутт), Махавагга (10 сутт) и Патикавагга (11 сутт).",
+    "order": 1,
+    "legacyUrl": "/Teaching/Canon/Suttanta/digha.htm",
+    "originalUrl": "https://theravada.ru/Teaching/Canon/Suttanta/digha.htm"
+  },
+  {
+    "id": "mn",
+    "shortCode": "МН",
+    "name": "Мадджхима Никая",
+    "paliName": "Majjhima Nikāya",
+    "meaning": "Собрание проповедей средней длины",
+    "structure": "152 сутты · 3 группы (паннасы)",
+    "description": "Мадджхима Никая («Среднее собрание») — второе собрание лекций Будды в Сутта-Питаке Палийского Канона. Содержит 152 сутты средней длины, разделённые на три группы по пятьдесят текстов (в последней — 52 сутты) с делением на главы по десять сутт.",
+    "order": 2,
+    "legacyUrl": "/Teaching/Canon/Suttanta/majjhima.htm",
+    "originalUrl": "https://theravada.ru/Teaching/Canon/Suttanta/majjhima.htm"
+  },
+  {
+    "id": "sn",
+    "shortCode": "СН",
+    "name": "Саньютта Никая",
+    "paliName": "Saṃyutta Nikāya",
+    "meaning": "Собрание связанных лекций",
+    "structure": "56 тематических саньютт · 5 разделов",
+    "description": "Саньютта Никая («Собрание связанных лекций») — третья из пяти никай Сутта-Питаки. Сутты сгруппированы по общим доктринальным темам в пять больших разделов и 56 подразделов («саньютт»). Именно здесь сохранена самая первая проповедь Будды пяти аскетам.",
+    "order": 3,
+    "legacyUrl": "/Teaching/Canon/Suttanta/samyutta.htm",
+    "originalUrl": "https://theravada.ru/Teaching/Canon/Suttanta/samyutta.htm"
+  },
+  {
+    "id": "an",
+    "shortCode": "АН",
+    "name": "Ангуттара Никая",
+    "paliName": "Aṅguttara Nikāya",
+    "meaning": "Собрание с увеличением на фактор",
+    "structure": "11 книг (нипат) · числовая схема",
+    "description": "Ангуттара Никая — четвёртая из главных никай Сутта-Питаки, выстроенная по числовой схеме от Книги Единиц до Книги Одиннадцати (11 нипат). Темы варьируются от этических наставлений для мирян до глубоких медитативных уровней сосредоточения.",
+    "order": 4,
+    "legacyUrl": "/Teaching/Canon/Suttanta/anguttara.htm",
+    "originalUrl": "https://theravada.ru/Teaching/Canon/Suttanta/anguttara.htm"
+  },
+  {
+    "id": "kn",
+    "shortCode": "КН",
+    "name": "Кхуддака Никая",
+    "paliName": "Khuddaka Nikāya",
+    "meaning": "Меньшее собрание",
+    "structure": "15–18 книг (Дхаммапада, Суттанипата, Удана и др.)",
+    "description": "Кхуддака Никая («Меньшее собрание») — пятая и последняя из никай Сутта-Питаки. Включает от 15 до 18 книг в зависимости от редакции Канона, среди которых Дхаммапада, Суттанипата, Удана, Итивуттака, Тхерагатха и Тхеригатха.",
+    "order": 5,
+    "legacyUrl": "/Teaching/Canon/Suttanta/khuddaka.htm",
+    "originalUrl": "https://theravada.ru/Teaching/Canon/Suttanta/khuddaka.htm"
+  }
+]

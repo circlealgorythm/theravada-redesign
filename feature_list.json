@@ -63,13 +63,13 @@
       "title": "Контент-коллекции реальных текстов theravada.ru и гравюрные иллюстрации",
       "user_visible_behavior": "Типизированные Astro Content Collections содержат реальные UTF-8 тексты с theravada.ru (структура 5 Никай, 3-5 полных сутт со сносками, статьи «О буддизме Тхеравады» и «С чего начать», новости, благословения Учителей, legacy_url) и 2-3 гравюрные/тушевые иллюстрации.",
       "skills": ["image-generator"],
-      "status": "not_started",
+      "status": "passing",
       "verification": [
         "Проверить схему src/content.config.ts через pnpm astro check",
         "Сверить каждую загруженную сутту и цитату с оригинальными URL на theravada.ru",
         "Проверить наличие и оптимизацию сгенерированных гравюрных иллюстраций в public/ или src/assets/"
       ],
-      "evidence": "",
+      "evidence": "src/content.config.ts defines 5 Astro 6 collections (suttas, articles, nikayas, updates, blessings) using astro/loaders + astro/zod. Downloaded and decoded windows-1251 -> UTF-8 verbatim from https://theravada.ru/: 5 complete suttas across all 5 Nikayas (DN 31, MN 61, SN 56.11, AN 3.65, Snp 1.8) with 35 verbatim footnotes (100% body-to-frontmatter referential integrity: missingInFm=0, unusedInBody=0), 3 articles (o-buddizme-theravady, s-chego-nachat, voprosy-i-otvety), 5 Nikayas (nikayas.json), 5 latest 2026 updates (updates.json), and 2 verbatim Teacher Blessings (Ven. Bhikkhu Bodhi 2010, Ven. Ratanasara Mahathera 2013), every entry carrying legacyUrl & originalUrl. Generated via image-generator and optimized to WebP via ffmpeg in src/assets/illustrations/: bodhi-branch.webp (49.8 KB), dhammacakka-ornament.webp (22.2 KB), palm-leaf-manuscript.webp (65.0 KB). Verified: pnpm astro check (0 errors, 0 warnings, 0 hints), pnpm build, and init.ps1 exited 0.",
       "notes": "Строго перекодировать windows-1251 -> UTF-8 без искажения имён переводчиков и примечаний."
     },
     {
