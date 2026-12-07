@@ -1,9 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import bodhiBranch from '../assets/illustrations/bodhi-branch.webp';
 import mahabodhiStupa from '../assets/illustrations/mahabodhi-stupa.webp';
 import printedCanonVolume from '../assets/illustrations/printed-canon-volume.webp';
+import samadhiBuddha from '../assets/illustrations/samadhi-buddha.webp';
 import theravadaMonastery from '../assets/illustrations/theravada-monastery.webp';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { buildCanonBookSchema, buildWebsiteSchema } from '../lib/seo';
@@ -155,13 +155,13 @@ const homeJsonLd = [
               />
             </div>
 
-            <div class="collage-plate collage-plate--bodhi">
+            <div class="collage-plate collage-plate--buddha">
               <Image
-                src={bodhiBranch}
-                alt="Книжная гравюра ветви дерева Бодхи, выполненная тушью"
-                class="collage-engraving"
-                widths={[240, 360]}
-                sizes="(min-width: 64rem) 12vw, 32vw"
+                src={samadhiBuddha}
+                alt="Архивная сепия-фотография древней каменной статуи медитирующего Будды под ветвями дерева Бодхи"
+                class="collage-photo"
+                widths={[280, 420, 600]}
+                sizes="(min-width: 64rem) 16vw, 42vw"
                 loading="eager"
               />
             </div>
@@ -714,15 +714,10 @@ const homeJsonLd = [
       z-index: 3;
     }
 
-    .collage-plate--bodhi {
+    .collage-plate--buddha {
       grid-column: 8 / 13;
       grid-row: 7 / 11;
       z-index: 4;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: var(--space-xs);
-      background-color: var(--color-surface-elevated);
       border-color: var(--color-accent);
     }
 
@@ -734,35 +729,16 @@ const homeJsonLd = [
       filter: contrast(1.03);
     }
 
-    .collage-engraving {
-      display: block;
-      inline-size: 100%;
-      block-size: 100%;
-      object-fit: contain;
-      filter: brightness(1.08) contrast(1.12);
-      mix-blend-mode: multiply;
-    }
-
     /* Gentle tonal dimming in Night theme so bright paper/sky plates never glare */
     :global(:root[data-theme='night']) .collage-photo,
     :global(:root[data-theme='night']) .announcement-book-image {
       filter: brightness(0.86) contrast(1.06);
     }
 
-    :global(:root[data-theme='night']) .collage-engraving {
-      filter: brightness(1.1) contrast(1.14) invert(1) sepia(0.28) saturate(0.8) brightness(0.9);
-      mix-blend-mode: screen;
-    }
-
     @media (prefers-color-scheme: dark) {
       :global(:root:not([data-theme])) .collage-photo,
       :global(:root:not([data-theme])) .announcement-book-image {
         filter: brightness(0.86) contrast(1.06);
-      }
-
-      :global(:root:not([data-theme])) .collage-engraving {
-        filter: brightness(1.1) contrast(1.14) invert(1) sepia(0.28) saturate(0.8) brightness(0.9);
-        mix-blend-mode: screen;
       }
     }
 
