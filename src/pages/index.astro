@@ -510,19 +510,21 @@ const homeJsonLd = [
     .vignette-image {
       inline-size: 100%;
       block-size: auto;
-      filter: brightness(1.06) contrast(1.06);
+      filter: brightness(1.1) contrast(1.1);
       mix-blend-mode: multiply;
+      -webkit-mask-image: radial-gradient(ellipse 84% 82% at center, currentColor 66%, transparent 99%);
+      mask-image: radial-gradient(ellipse 84% 82% at center, currentColor 66%, transparent 99%);
     }
 
     /* Push cream paper to pure white then invert to pure black before screen-blending onto Night slate */
     :global(:root[data-theme='night']) .vignette-image {
-      filter: brightness(1.06) contrast(1.12) invert(1) sepia(0.28) saturate(0.8) brightness(0.9);
+      filter: brightness(1.1) contrast(1.14) invert(1) sepia(0.28) saturate(0.8) brightness(0.9);
       mix-blend-mode: screen;
     }
 
     @media (prefers-color-scheme: dark) {
       :global(:root:not([data-theme])) .vignette-image {
-        filter: brightness(1.06) contrast(1.12) invert(1) sepia(0.28) saturate(0.8) brightness(0.9);
+        filter: brightness(1.1) contrast(1.14) invert(1) sepia(0.28) saturate(0.8) brightness(0.9);
         mix-blend-mode: screen;
       }
     }

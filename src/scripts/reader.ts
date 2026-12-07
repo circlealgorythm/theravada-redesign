@@ -256,6 +256,7 @@ function parseFootnotesData(): Map<number, string> {
 function positionPopover(trigger: HTMLElement, popover: HTMLElement): void {
   const margin = 12;
   const gap = 8;
+  const topSafe = 72;
 
   const clientWidth = document.documentElement.clientWidth;
   const vpWidth = Math.min(window.visualViewport?.width ?? clientWidth, clientWidth);
@@ -263,30 +264,31 @@ function positionPopover(trigger: HTMLElement, popover: HTMLElement): void {
 
   popover.style.maxInlineSize = `${Math.max(220, vpWidth - margin * 2)}px`;
 
+  const bodyEl = popover.querySelector<HTMLElement>('[data-fn-popover-body]');
   const triggerRect = trigger.getBoundingClientRect();
-  const popRect = popover.getBoundingClientRect();
 
+  const spaceBelow = Math.max(0, vpHeight - triggerRect.bottom - gap - margin);
+  const spaceAbove = Math.max(0, triggerRect.top - gap - topSafe);
+
+  const placeBelow = spaceBelow >= spaceAbove;
+  const availableBlock = Math.max(140, placeBelow ? spaceBelow : spaceAbove);
+
+  // Reserve space for header + footer (~92px) so popover never overlaps trigger or sticky header
+  if (bodyEl) {
+    const bodyMax = Math.max(88, Math.min(320, availableBlock - 92));
+    bodyEl.style.maxBlockSize = `${Math.round(bodyMax)}px`;
+  }
+
+  const popRect = popover.getBoundingClientRect();
   const popWidth = Math.min(popRect.width || 360, vpWidth - margin * 2);
   const popHeight = popRect.height || 180;
 
   const idealLeft = triggerRect.left + triggerRect.width / 2 - popWidth / 2;
   const clampedLeft = Math.max(margin, Math.min(idealLeft, vpWidth - popWidth - margin));
 
-  const spaceBelow = vpHeight - triggerRect.bottom - gap - margin;
-  const spaceAbove = triggerRect.top - gap - margin;
-
-  let top: number;
-  let placement: 'bottom' | 'top';
-
-  if (popHeight <= spaceBelow || spaceBelow >= spaceAbove) {
-    placement = 'bottom';
-    top = Math.min(triggerRect.bottom + gap, vpHeight - popHeight - margin);
-  } else {
-    placement = 'top';
-    top = Math.max(margin, triggerRect.top - popHeight - gap);
-  }
-
-  top = Math.max(margin, top);
+  const placement: 'bottom' | 'top' = placeBelow ? 'bottom' : 'top';
+  let top = placeBelow ? triggerRect.bottom + gap : triggerRect.top - popHeight - gap;
+  top = Math.max(topSafe, Math.min(top, vpHeight - popHeight - margin));
 
   popover.dataset.placement = placement;
   popover.style.left = `${Math.round(clampedLeft)}px`;

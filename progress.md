@@ -4,7 +4,7 @@
 - **Repository root directory:** `c:\Users\circlealgorythm\Documents\доки\Projects\Theravada_site`
 - **Standard startup path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (в bash: `./init.sh`)
 - **Standard verification path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (включает `pnpm install --frozen-lockfile`, `pnpm astro check` и `pnpm build`)
-- **Highest priority unfinished feature:** `F-10` — Сквозная приёмка (impeccable critique/audit/polish + browser 1440/768/390 + a11y + LCP)
+- **Highest priority unfinished feature:** `F-11` — Деплой на Vercel + зеркало GitHub Pages + скрипт миграции и пакет передачи владельцам
 - **Current blocker:** нет
 
 ---
@@ -203,3 +203,28 @@
 - **Commits:** `feat(F-09): fix 320px break-ui edge cases and add OpenGraph, JSON-LD, sitemap, robots, llms.txt, and 301 maps` (ветка `main`).
 - **Known risks:** В следующей фиче `F-10` необходимо пройти полную сквозную приёмку всех 4 шаблонов на `1440 / 768 / 390px` во всех 3 темах (День/Сепия/Ночь), аудит `a11y`/`LCP` и заполнить `docs/harness/evaluator-rubric.md` с вердиктом `Accept`.
 - **Next best action:** В следующей сессии запустить `.\init.ps1`, перевести `F-10` в `"in_progress"`, выполнить сквозную приёмку (`impeccable critique/audit/polish` + `browser` скриншоты на `1440`/`768`/`390px` × 3 темы + `a11y-debugging` + `debug-optimize-lcp`) и заполнить итоговую оценку в `docs/harness/evaluator-rubric.md`.
+
+---
+
+## Session Record — Session 10 (2026-12-07)
+- **Goal:** Выполнить фичу `F-10` — провести полную сквозную приёмку всех 4 шаблонов на `1440 / 768 / 390px` во всех 3 темах (`День`, `Сепия`, `Ночь`), проверить `a11y` и `LCP`, устранить выявленные при критике шероховатости и заполнить `docs/harness/evaluator-rubric.md` с вердиктом `Accept`.
+- **Completed:**
+  - Проведён полный статический аудит `src/` и всех 11 HTML-страниц `dist/`:
+    - `impeccable detect --json src` -> `[]` (`0` замечаний по всей кодовой базе).
+    - `0` битых внутренних ссылок/изображений, `0` проблем с landmarks (`header`/`main#main-content`/`footer`/`.skip-link`), `0` пропусков уровней заголовков.
+    - Подтверждена контрастность WCAG AA+ всех 3 тем (`День`: `15.34:1` / `>= 5.34:1` / границы `3.66:1`; `Сепия`: `12.62:1` / `>= 5.05:1` / границы `4.15:1`; `Ночь`: `14.16:1` / `>= 5.92:1` / границы `3.72:1`).
+    - Проверена производительность и LCP: весь клиентский JS проекта весит `17.6 КБ` несжатым (`9.8 КБ` общий + `7.8 КБ` читалка), все LCP-гравюры отдаются адаптивным WebP с `fetchpriority="high"` и `loading="eager"`.
+  - Прогнана полная браузерная матрица `12/12` (`1440×900`, `768×1024`, `390×844` × `День`, `Сепия`, `Ночь` на `/`, `/canon`, `/canon/[slug]`, `/start`): `HTTP 200`, `0` ошибок консоли и сети, `0px` горизонтального переполнения, рабочий `.skip-link` на первый `Tab`.
+  - Внесены и перепроверены 3 полировочных штриха (`impeccable polish`):
+    1. [src/pages/index.astro](src/pages/index.astro): добавлена мягкая эллиптическая маска и white-point для `bodhi-branch.webp` — полностью исчезло слабейшее тоновое отличие прямоугольника в Сепии на `1440px`.
+    2. [src/scripts/reader.ts](src/scripts/reader.ts): динамический расчёт `maxBlockSize` тела поповера с учётом `topSafe = 72px` — поповер `#fnref-1` на `390×844` больше не перекрывает ни триггер сноски (`overlapsTrigger: false`), ни липкую шапку (`top = 435 >= 72`).
+    3. [src/styles/typography.css](src/styles/typography.css): добавлен `hyphens: auto` на `h1` для мягкого переноса длинных русских названий сутт на `390px`.
+  - Заполнена честная итоговая оценка в [docs/harness/evaluator-rubric.md](docs/harness/evaluator-rubric.md): **11 / 12** (`0` оценок `0`, вердикт **`Accept`**; `Handoff Readiness` оценён в `1/2` до завершения финальной `F-11`).
+- **Verification run:**
+  - Повторная проверка полировки в браузере (`http://127.0.0.1:4321`): `bodhi-branch.webp` бесшовна в Сепии (`1440×900`), поповер `#fnref-1` на `390×844` не перекрывает кнопку и шапку (`overlapsTrigger: false`, `headerClear: true`, `insideViewport: true`).
+  - `impeccable detect --json src` -> `[]`.
+  - `powershell -ExecutionPolicy Bypass -File .\init.ps1`: exit code `0` (`pnpm astro check`: `28 files: 0 errors, 0 warnings, 0 hints`; `pnpm build`: `11 page(s) built`; `11/12 passing`).
+- **Evidence recorded:** в `feature_list.json` фича `F-10` переведена в `"passing"` с зафиксированным `evidence`.
+- **Commits:** `feat(F-10): complete 1440/768/390 x 3-theme QA pass, polish fixes, and Accept verdict in evaluator rubric` (ветка `main`).
+- **Known risks:** Осталась финальная фича `F-11`: рабочий прототип-скрипт миграции `scripts/migrate-sample.mjs`, GitHub Pages workflow (`.github/workflows/deploy-pages.yml`), живой деплой на Vercel + резервное зеркало и финализация письма владельцам `docs/owner-pitch.md` с живыми URL.
+- **Next best action:** В следующей сессии запустить `.\init.ps1`, перевести `F-11` в `"in_progress"`, написать и проверить на реальной странице `theravada.ru` прототип-скрипт миграции `scripts/migrate-sample.mjs`, создать `.github/workflows/deploy-pages.yml`, выполнить деплой (или подготовить/проверить живые URL Vercel + GitHub Pages по HTTP 200) и финализировать `docs/owner-pitch.md` и пакет передачи владельцам.

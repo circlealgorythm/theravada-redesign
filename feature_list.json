@@ -175,13 +175,13 @@
       "title": "Сквозная приёмка (impeccable critique/audit/polish + browser 1440/768/390 + a11y + LCP)",
       "user_visible_behavior": "Все 4 шаблона прошли визуальную проверку на 1440, 768 и 390px во всех 3 темах, проверку доступности (контраст, фокус, landmarks) и производительности, оценены по evaluator-rubric.md с вердиктом Accept.",
       "skills": ["impeccable", "a11y-debugging", "debug-optimize-lcp"],
-      "status": "not_started",
+      "status": "passing",
       "verification": [
         "Снять и проинспектировать скриншоты Главной, Каталога, Читалки и Статьи на 1440/768/390px через browser-субагента",
         "Проверить контрастность всех 3 тем, отсутствие console errors и битых картинок/ссылок",
         "Заполнить оценку по docs/harness/evaluator-rubric.md с итогом Accept"
       ],
-      "evidence": "",
+      "evidence": "Executed full end-to-end QA pass across all 4 templates (/, /canon, /canon/[slug], /start) and all 11 built HTML pages: (1) Static audit: impeccable detect --json src returned [] (0 findings); 0 broken internal links or images; 0 landmark issues; 0 heading level skips; WCAG AA+ contrast verified across all 3 themes (Day: ink 15.34:1, muted >=5.83:1, accent >=5.34:1, border 3.66:1; Sepia: ink 12.62:1, muted >=5.39:1, accent >=5.05:1, border 4.15:1; Night: ink 14.16:1, muted >=5.92:1, accent >=6.02:1, border 3.72:1); LCP/performance check: total client JS across entire site is 17.6 KB uncompressed (9.8 KB shared + 7.8 KB reader), all LCP engravings served as responsive WebP with fetchpriority='high' & loading='eager'. (2) Browser matrix on http://127.0.0.1:4321 across 1440×900, 768×1024, and 390×844 in Day, Sepia, and Night themes: 12/12 matrix cells HTTP 200, 0 console/network errors, 0px horizontal overflow, .skip-link verified on first Tab, single-row Nikaya tabs at 768px & 390px. (3) Polish fixes from critique & re-verification: added radial-gradient mask + white-point calibration to bodhi-branch.webp in src/pages/index.astro (now invisible blend in Sepia at 1440px), dynamically capped popover body height with topSafe=72px in src/scripts/reader.ts (confirmed overlapsTrigger: false, headerClear: true, insideViewport: true on 390×844 Sepia), and enabled hyphens: auto on h1 in src/styles/typography.css. (4) Filled docs/harness/evaluator-rubric.md honestly with score 11/12 (zero 0s, verdict: Accept; Handoff Readiness 1/2 pending F-11 live deploy & migration script). pnpm astro check (28 files: 0 errors/warnings/hints), pnpm build (11 pages), and init.ps1 exited 0.",
       "notes": "Не объявлять Accept без реального прогона в браузере и устранения всех критических замечаний."
     },
     {
