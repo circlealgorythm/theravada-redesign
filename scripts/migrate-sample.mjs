@@ -12,6 +12,7 @@
  *   node scripts/migrate-sample.mjs --file <local.htm> --legacy-url /Teaching/...htm --out <output.md>
  */
 
+import { Buffer } from 'node:buffer';
 import fs from 'node:fs';
 import https from 'node:https';
 import path from 'node:path';

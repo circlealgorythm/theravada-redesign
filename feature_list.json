@@ -191,13 +191,13 @@
       "title": "Деплой на Vercel + зеркало GitHub Pages + скрипт миграции и пакет передачи владельцам",
       "user_visible_behavior": "Живое демо доступно по публичной ссылке на Vercel и резервному зеркалу на GitHub Pages; в репозитории лежит рабочий скрипт прототип-миграции windows-1251 -> Astro и финализированное письмо с живыми ссылками для владельцев.",
       "skills": ["seo-geo-pro"],
-      "status": "not_started",
+      "status": "passing",
       "verification": [
         "Проверить рабочий прототип-скрипт миграции (scripts/migrate-sample.mjs) на тестовой странице theravada.ru",
         "Проверить доступность задеплоенного демо по HTTP 200 (Vercel + GitHub Pages workflow)",
         "Вписать живые URL в docs/owner-pitch.md и собрать финальный пакет передачи"
       ],
-      "evidence": "",
+      "evidence": "Implemented and empirically verified complete deployment and handover package: (1) Zero-dependency Node.js migration prototype scripts/migrate-sample.mjs (windows-1251 -> UTF-8, single keep-alive socket with retries, Dreamweaver <font>/<span> stripping, drop-cap opening paragraph + <div class=a> extraction, <a name='linkN'> footnote parsing, 301 redirect output for Vercel & Apache) tested live against https://theravada.ru/Teaching/Canon/Suttanta/Texts/mn61-ambalatthika-rahulovada-sutta-sv.htm -> extracted 31 paragraphs (1,128 words), 3/3 footnotes (missingInFrontmatter=[]), translator SV, edition, and revision date 28.10.2020. (2) Published public repo https://github.com/circlealgorythm/theravada-redesign, added .github/workflows/deploy-pages.yml (verified PUBLIC_BASE_PATH='/theravada-redesign/' build & live Actions deployment), and deployed production project on Vercel. (3) Live HTTP verification passed 100%: Vercel https://theravada-redesign.vercel.app/ (8/8 routes HTTP 200: /, /canon, /canon/snp-1-8-metta, /start, /articles/o-buddizme-theravady, /sitemap.xml, /robots.txt, /llms.txt + 3/3 live 301 legacy .htm redirects: /Teaching/canon.htm -> /canon, /Teaching/Canon/Suttanta/Texts/snp1_8-metta-sutta-sv.htm -> /canon/snp-1-8-metta, /Life/Vopros/buddhism_s_chego_nachat.htm -> /start; verified in browser with 0 console/network errors) and GitHub Pages mirror https://circlealgorythm.github.io/theravada-redesign/ (8/8 routes HTTP 200). (4) Finalized docs/owner-pitch.md with both live URLs and repo link, added 1-page docs/editor-guide.md, updated docs/harness/evaluator-rubric.md to 12/12 Accept. pnpm astro check, pnpm build, and init.ps1 exited 0 (12/12 passing).",
       "notes": "Итоговая фича проекта перед презентацией владельцам theravada.ru."
     }
   ]

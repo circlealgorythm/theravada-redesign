@@ -1,28 +1,25 @@
 # Session Handoff
 
 ## Currently Verified
-- `F-00`…`F-09` (`passing`): полный статический Astro 6 прототип (`11` HTML-страниц + `sitemap.xml`, `robots.txt`, `llms.txt`, `.htaccess`, `og-cover.png`, `vercel.json` с 16 301-редиректами) на реальных UTF-8 текстах `https://theravada.ru/`.
-- `F-10` (`passing`): сквозная приёмка всех 4 шаблонов (`/`, `/canon`, `/canon/[slug]`, `/start`):
-  - `impeccable detect --json src` -> `[]`; `0` битых внутренних ссылок/картинок, `0` проблем с landmarks и заголовками; WCAG AA+ контраст во всех 3 темах (`>= 5.05:1`); клиентский JS всего `17.6 КБ`, все LCP-гравюры WebP `fetchpriority="high"`.
-  - Полная браузерная матрица `12/12` (`1440×900`, `768×1024`, `390×844` × `День`, `Сепия`, `Ночь`): `HTTP 200`, `0` ошибок консоли, `0px` горизонтального скролла.
-  - Внесены и перепроверены 3 полировки (`bodhi-branch.webp` бесшовная в Сепии, неперекрытие триггера/шапки поповером сносок с `topSafe = 72px`, `hyphens: auto` на `h1`).
-  - Заполнена `docs/harness/evaluator-rubric.md`: **11 / 12**, вердикт **`Accept`**.
+- **Все 12 фич (`F-00`…`F-11`) переведены в `"passing"` (`12/12`).**
+- **Оценка по `docs/harness/evaluator-rubric.md`:** **12 / 12**, вердикт **`Accept`**.
+- **Живое демо (Vercel):** https://theravada-redesign.vercel.app/ (`8/8` маршрутов `HTTP 200` + `301`-редиректы legacy `.htm` подтверждены).
+- **Резервное зеркало для РФ (GitHub Pages):** https://circlealgorythm.github.io/theravada-redesign/ (`8/8` маршрутов `HTTP 200` подтверждены, автодеплой из `.github/workflows/deploy-pages.yml`).
+- **Репозиторий GitHub:** https://github.com/circlealgorythm/theravada-redesign
+- **Скрипт миграции:** `scripts/migrate-sample.mjs` (проверен на живой `МН 61` с `theravada.ru`: `31` абзац, `3/3` сноски, `0` потерь).
+- **Пакет передачи владельцам:** `docs/owner-pitch.md` (с живыми URL), `docs/editor-guide.md`, `docs/deployment-and-handover.md`, `public/.htaccess` + `vercel.json` (16 301-редиректов).
 - Проверки `.\init.ps1`, `pnpm astro check` (`28 files: 0 errors, 0 warnings, 0 hints`) и `pnpm build` (`11 page(s) built`) пройдены чисто.
 
 ## Changes This Session
-- Выполнена фича `F-10`: пройдена сквозная визуальная, a11y и LCP-приёмка (`1440 / 768 / 390px` × 3 темы), внесены 3 полировки и зафиксирован вердикт `Accept` (`11/12`) в `docs/harness/evaluator-rubric.md`.
+- Выполнена финальная фича `F-11`: создан и проверен `scripts/migrate-sample.mjs`, опубликован репозиторий `circlealgorythm/theravada-redesign`, подняты и проверены оба живых деплоя (Vercel + GitHub Pages), финализированы письмо владельцам `docs/owner-pitch.md`, памятка редактора `docs/editor-guide.md` и рубрика приёмки `12/12`.
 
 ## Still Broken or Unverified
-- Финальная фича `F-11`: прототип-скрипт миграции `scripts/migrate-sample.mjs`, workflow резервного зеркала GitHub Pages, живой деплой (Vercel + GitHub Pages) с проверкой HTTP 200 и вписывание живых ссылок в `docs/owner-pitch.md`.
+- Нет.
 
 ## Next Best Action
-1. Запустить `powershell -ExecutionPolicy Bypass -File .\init.ps1`.
-2. В `feature_list.json` перевести `F-11` в `"in_progress"`.
-3. Реализовать и проверить на реальной странице `https://theravada.ru/` скрипт миграции `scripts/migrate-sample.mjs` (`windows-1251 -> UTF-8`, очистка `<font>`, извлечение сносок в Astro Markdown frontmatter).
-4. Создать `.github/workflows/deploy-pages.yml` (сборка с `PUBLIC_BASE_PATH` / `SITE_URL`), задеплоить живое демо (Vercel + GitHub Pages при наличии настроенных remote/CLI или уточнить у пользователя куда пушить/деплоить), проверить HTTP 200 и финализировать `docs/owner-pitch.md` и `docs/harness/evaluator-rubric.md` (`12/12`).
-5. **Не трогать** правила `AGENTS.md`, `PRODUCT.md` и критерии `verification` в `feature_list.json`.
+- Подставить имя/контакт в конце `docs/owner-pitch.md` и отправить предложение команде `theravada.ru`.
 
 ## Commands
 - Полная проверка харнесса, типов и сборки: `powershell -ExecutionPolicy Bypass -File .\init.ps1`
-- Проверка типов Astro: `pnpm astro check`
+- Проверка миграции на любой сутте `theravada.ru`: `node scripts/migrate-sample.mjs --url <URL> --dry-run`
 - Локальный dev-сервер: `pnpm dev`

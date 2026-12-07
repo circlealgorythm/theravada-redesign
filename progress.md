@@ -4,7 +4,7 @@
 - **Repository root directory:** `c:\Users\circlealgorythm\Documents\доки\Projects\Theravada_site`
 - **Standard startup path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (в bash: `./init.sh`)
 - **Standard verification path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (включает `pnpm install --frozen-lockfile`, `pnpm astro check` и `pnpm build`)
-- **Highest priority unfinished feature:** `F-11` — Деплой на Vercel + зеркало GitHub Pages + скрипт миграции и пакет передачи владельцам
+- **Highest priority unfinished feature:** нет (`12/12 passing` — проект завершён и готов к передаче владельцам)
 - **Current blocker:** нет
 
 ---
@@ -228,3 +228,24 @@
 - **Commits:** `feat(F-10): complete 1440/768/390 x 3-theme QA pass, polish fixes, and Accept verdict in evaluator rubric` (ветка `main`).
 - **Known risks:** Осталась финальная фича `F-11`: рабочий прототип-скрипт миграции `scripts/migrate-sample.mjs`, GitHub Pages workflow (`.github/workflows/deploy-pages.yml`), живой деплой на Vercel + резервное зеркало и финализация письма владельцам `docs/owner-pitch.md` с живыми URL.
 - **Next best action:** В следующей сессии запустить `.\init.ps1`, перевести `F-11` в `"in_progress"`, написать и проверить на реальной странице `theravada.ru` прототип-скрипт миграции `scripts/migrate-sample.mjs`, создать `.github/workflows/deploy-pages.yml`, выполнить деплой (или подготовить/проверить живые URL Vercel + GitHub Pages по HTTP 200) и финализировать `docs/owner-pitch.md` и пакет передачи владельцам.
+
+---
+
+## Session Record — Session 11 (2026-12-07)
+- **Goal:** Выполнить финальную фичу `F-11` — написать и проверить прототип-скрипт миграции `windows-1251 -> Astro`, поднять живое демо на Vercel и резервное зеркало на GitHub Pages, проверить HTTP 200 и 301-редиректы, и финализировать пакет передачи владельцам.
+- **Completed:**
+  - Создан и проверен вживую скрипт миграции [scripts/migrate-sample.mjs](scripts/migrate-sample.mjs) (ноль внешних зависимостей, `TextDecoder('windows-1251')`, одиночный keep-alive сокет с ретраями, очистка незакрытых `<font>`/`<span>`, извлечение абзаца с буквицей и `<div class=a>`, сносок `<a name="linkN">` и правил 301-редиректов для Vercel и Apache).
+  - Добавлен CI/CD workflow [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml) (сборка с `SITE_URL` и `PUBLIC_BASE_PATH`) и памятка редактора [docs/editor-guide.md](docs/editor-guide.md).
+  - Создан публичный репозиторий `https://github.com/circlealgorythm/theravada-redesign`, включён GitHub Pages (зеркало `https://circlealgorythm.github.io/theravada-redesign/`) и выполнен продакшн-деплой на Vercel (`https://theravada-redesign.vercel.app/`).
+  - Финализированы [docs/owner-pitch.md](docs/owner-pitch.md) (вписаны обе живые ссылки и ссылка на репозиторий) и [docs/harness/evaluator-rubric.md](docs/harness/evaluator-rubric.md) (**12 / 12**, **`Accept`**).
+- **Verification run:**
+  - Живой тест `node scripts/migrate-sample.mjs --url https://theravada.ru/Teaching/Canon/Suttanta/Texts/mn61-ambalatthika-rahulovada-sutta-sv.htm`: `31` абзац (`1 128` слов), `3/3` сноски (`missingInFrontmatter: []`), переводчик `SV`, источник и дата редакции `28.10.2020`.
+  - Локальная проверка сборки с `PUBLIC_BASE_PATH="/theravada-redesign/"`: `dist/sitemap.xml` и `dist/robots.txt` корректно префиксированы.
+  - Живая проверка HTTP на обоих доменах:
+    - Vercel `https://theravada-redesign.vercel.app/`: `8/8` маршрутов `HTTP 200` (`/`, `/canon`, `/canon/snp-1-8-metta`, `/start`, `/articles/o-buddizme-theravady`, `/sitemap.xml`, `/robots.txt`, `/llms.txt`) + `3/3` живых 301-редиректов legacy `.htm` (`/Teaching/canon.htm -> /canon`, `/Teaching/Canon/Suttanta/Texts/snp1_8-metta-sutta-sv.htm -> /canon/snp-1-8-metta`, `/Life/Vopros/buddhism_s_chego_nachat.htm -> /start`) + визуальная проверка в браузере (`0` ошибок).
+    - GitHub Pages `https://circlealgorythm.github.io/theravada-redesign/`: `8/8` маршрутов `HTTP 200`.
+  - `powershell -ExecutionPolicy Bypass -File .\init.ps1`: exit code `0` (`12/12 passing`, `in_progress=[none]`; `pnpm astro check`: `0 errors/warnings/hints`; `pnpm build`: `11 page(s) built`).
+- **Evidence recorded:** в `feature_list.json` фича `F-11` переведена в `"passing"` (`12/12 passing`).
+- **Commits:** `chore(F-11): add migration prototype script, GitHub Pages workflow, and editor guide` (`e311e36`) и финальный `feat(F-11): finalize live Vercel & GitHub Pages links, owner pitch, and 12/12 Accept rubric` (ветка `main`, запушено в `origin/main`).
+- **Known risks:** Нет критических блокеров. После отправки письма владельцам `theravada.ru` и их обратной связи можно масштабировать `scripts/migrate-sample.mjs` на полный архив сутт.
+- **Next best action:** Вписать своё имя/контакт в конце `docs/owner-pitch.md` и отправить письмо хранителям `theravada.ru` с двумя живыми ссылками.

@@ -32,7 +32,7 @@
 | **3. Scope Discipline** | **2 / 2** | Строго 1 фича за цикл (`F-00`…`F-10`), `DESIGN.md` и `PRODUCT.md` соблюдены, конфликтующие скиллы (`hallmark`/`design-taste-frontend`) не использовались, критерии `verification` в `feature_list.json` не ослаблялись. |
 | **4. Reliability** | **2 / 2** | Пройден стресс-тест `break-ui` на `320×667` (все 5 граничных проблем исправлены и перепроверены), а также 3 полировочных штриха `F-10` (бесшовный блендинг `bodhi-branch.webp` в Сепии, неперекрытие триггера/шапки поповером `#fnref-1`, `hyphens: auto` на `h1`); `0` ошибок консоли и `0px` горизонтального переполнения на `320–1440px`, переключение 3 тем и настроек чтения без FOUC. |
 | **5. Maintainability** | **2 / 2** | Чистый Astro 6 SSG (`output: 'static'`), строгий TypeScript, 5 типизированных Astro Content Collections (`src/content.config.ts`), слоёный CSS без зашитых цветов вне `:root`, 16 301-редиректов legacy `.htm` в `vercel.json` и `public/.htaccess`. |
-| **6. Handoff Readiness** | **1 / 2** | Харнесс, `progress.md`, `feature_list.json`, `docs/deployment-and-handover.md` и шаблон письма `docs/owner-pitch.md` актуальны; живой деплой (Vercel + GitHub Pages зеркало), прототип-скрипт миграции `scripts/migrate-sample.mjs` и вписывание живых URL в письмо выполняются в следующей финальной фиче `F-11`. |
+| **6. Handoff Readiness** | **2 / 2** | Полный clean-state (`12/12 passing`), рабочий скрипт миграции `scripts/migrate-sample.mjs` (проверен на живой `МН 61` с `theravada.ru`: `31` абзац, `3/3` сноски), живое демо на Vercel (`https://theravada-redesign.vercel.app/` — `8/8` маршрутов `HTTP 200` + `3/3` 301-редиректов `.htm`), резервное зеркало GitHub Pages (`https://circlealgorythm.github.io/theravada-redesign/` — `8/8` маршрутов `HTTP 200`), памятка редактора `docs/editor-guide.md` и финализированное письмо владельцам `docs/owner-pitch.md`. |
 
-- **Сумма:** **11 / 12** (ни одной оценки `0`).
-- **Вердикт:** **`Accept`** (готов к переходу на финальный деплой и пакет передачи владельцам в `F-11`).
+- **Сумма:** **12 / 12** (ни одной оценки `0`).
+- **Вердикт:** **`Accept`** (полностью готово к передаче владельцам `theravada.ru`).
