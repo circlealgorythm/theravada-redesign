@@ -6,19 +6,20 @@
 - `F-02` (`passing`): дизайн-система «Современная книжная классика» (`DESIGN.md`, `.impeccable/design.json`, `src/styles/{global,tokens,reset,typography}.css`, `Literata Variable` + `Source Sans 3 Variable`, `src/scripts/theme.ts`, `BaseLayout.astro`).
 - `F-03` (`passing`): типизированные Astro 6 Content Collections (`src/content.config.ts`) на реальных UTF-8 текстах `https://theravada.ru/` — 5 полных сутт по всем 5 Никаям (`ДН 31`, `МН 61`, `СН 56.11`, `АН 3.65`, `Снп 1.8`) с 35 реальными сносками, 3 статьи, 5 Никай, 5 новостей 2026 года, 2 благословения Учителей + 3 WebP-гравюры в `src/assets/illustrations/`.
 - `F-04` (`passing`): общая навигационная оболочка (`Header.astro`, `Footer.astro`, `ThemeSwitcher.astro`, `SearchDialog.astro`, `src/lib/{urls,search-index}.ts`, `src/scripts/{dialog-utils,search,navigation}.ts`, интеграция в `BaseLayout.astro`).
-- `F-05` (`passing`): Главная страница (`src/pages/index.astro`) в спокойном книжном режиме `Persuade` — асимметричный hero с гравюрой `bodhi-branch.webp` (Astro `<Image />` через `sharp@0.35.6`, `fetchpriority="high"`, бесшовный блендинг в День/Сепия/Ночь без рамки), быстрый вход для новичков (3 статьи), реестр 5 сутт, навигатор по 5 Никаям, 5 обновлений 2026 года и 2 благословения Учителей. Проверено на `1440×900` и `390×844` в День и Ночь (`0` ошибок консоли, `0` горизонтального скролла, `0` находок `impeccable detect`).
-- Проверки `.\init.ps1`, `pnpm astro check` (`15 files: 0 errors, 0 warnings, 0 hints`) и `pnpm build` пройдены чисто.
+- `F-05` (`passing`): Главная страница (`src/pages/index.astro`, `sharp@0.35.6`) в спокойном режиме `Persuade` с бесшовной гравюрой `bodhi-branch.webp` и всеми 5 реальными коллекциями.
+- `F-06` (`passing`): Каталог Палийского канона (`src/pages/canon/index.astro`, `src/scripts/canon-catalog.ts`) в режиме `Operate` — однострочные ARIA-вкладки 5 Никай с `0px` сдвига ширины (`CLS = 0`), URL-синхронизацией (`?nikaya=...`), тематическим рубрикатором, живой фильтрацией (нормализация `ё -> е` и диакритики), пустым состоянием с подсказками, цельными палийскими названиями на `390px` и бесшовным медальоном `dhammacakka-ornament.webp`.
+- Проверки `.\init.ps1`, `pnpm astro check` (`17 files: 0 errors, 0 warnings, 0 hints`) и `pnpm build` (`2 page(s) built`) пройдены чисто.
 
 ## Changes This Session
-- Выполнена фича `F-05`: добавлен `sharp@0.35.6`, реализована и визуально отполирована Главная страница `/` на реальных коллекциях `theravada.ru`, добавлен `a` в `box-sizing: border-box` в `src/styles/reset.css`.
+- Выполнена фича `F-06`: реализована и верифицирована в браузере страница Каталога Палийского канона (`/canon`) с живой фильтрацией и нулевым CLS.
 
 ## Still Broken or Unverified
-- Маршруты `/canon`, `/canon/[slug]`, `/start` и `/articles/[slug]`, на которые ведут ссылки с Главной, из шапки, подвала и поиска, создаются в следующих фичах `F-06`–`F-08`.
+- Маршруты читалки сутт (`/canon/[slug]`) и вводных статей (`/start`, `/articles/[slug]`) создаются в `F-07` и `F-08`.
 
 ## Next Best Action
 1. Запустить `powershell -ExecutionPolicy Bypass -File .\init.ps1`.
-2. В `feature_list.json` перевести `F-06` в `"in_progress"`.
-3. Реализовать страницу Каталога Палийского канона (`src/pages/canon/index.astro`, режим `Operate` по `impeccable` + `modern-web-guidance` + `emil-design-eng`): переключение 5 Никай (включая чтение/обновление `?nikaya=dn|mn|sn|an|kn`), тематический рубрикатор, живая фильтрация с нормализацией палийской диакритики и `ё -> е`, пустое состояние, отсутствие CLS, палийские составные названия без обрыва слов и виньетка `dhammacakka-ornament.webp`.
+2. В `feature_list.json` перевести `F-07` в `"in_progress"`.
+3. Реализовать Читалку сутты (`src/pages/canon/[slug].astro`, режим `Read` по `impeccable` + `modern-web-guidance` Popover API + `emil-design-eng` + `mobile-native`): колонка `62ch`, панель настроек чтения (размер шрифта, интерлиньяж, День/Сепия/Ночь с сохранением в `localStorage`), интерактивные Popover-сноски (прогрессивное улучшение `<sup>[N](#fn-N)</sup>` без выхода за край на `390px`, включая 27 сносок в `Снп 1.8`), оглавление, ссылка на оригинал `theravada.ru` и чистая печать (`@media print`).
 4. **Не трогать** правила `AGENTS.md`, `PRODUCT.md` и критерии `verification` в `feature_list.json`.
 
 ## Commands

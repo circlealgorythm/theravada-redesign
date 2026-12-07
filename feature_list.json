@@ -111,13 +111,13 @@
       "title": "Каталог Палийского канона (/canon) — Никаи, темы и фильтрация",
       "user_visible_behavior": "Страница Канона в режиме Operate позволяет переключаться между 5 Никаями (ДН, МН, СН, АН, КН) и тематическим рубрикатором, фильтровать список в реальном времени и видеть палийские названия и время чтения.",
       "skills": ["impeccable", "modern-web-guidance", "emil-design-eng"],
-      "status": "not_started",
+      "status": "passing",
       "verification": [
         "Проверить фильтрацию по Никаям, темам и текстовому вводу, включая пустое состояние",
         "Проверить отсутствие скачков вёрстки (CLS) и корректность ссылок на сутты",
         "Выполнить pnpm astro check && pnpm build"
       ],
-      "evidence": "",
+      "evidence": "Implemented Operate-mode Pali Canon Catalog in src/pages/canon/index.astro and src/scripts/canon-catalog.ts: responsive single-row ARIA tablist for all 5 Nikayas (Все/ДН/МН/СН/АН/КН) with ArrowLeft/ArrowRight/Home/End roving focus, URL query-param sync (?nikaya=...&theme=...&q=...), Nikaya context panel with real metadata & original theravada.ru links, dynamic thematic rubricator chips, live text filter (Cyrillic ё->е + Pali diacritic normalization), empty state with reset & suggestion chips, long Pali compound titles rendered intact on full-width lines, and seamless circular-masked dhammacakka-ornament.webp medallion (1-2kB WebP via sharp). Static checks: impeccable detect --json returned [] (0 findings); 0 hardcoded CSS colors outside :root. Browser verification on http://127.0.0.1:4321/canon (1440×900 & 390×844, Day & Night): 0 console errors, 0px horizontal overflow, 0px tab width shift across tab switches (CLS=0), verified ?nikaya=kn direct load, ArrowRight keyboard switch, combined theme ('Нравственность' -> 3) + Nikaya ('МН' -> 1), live filter ('dhammacakka' -> СН 56.11), empty state + suggestion ('Метта' -> Снп 1.8), single-row mobile tabs (48px height, y=311.14), intact Pali compound titles at 390px, and seamless Dhammacakka medallion in Day & Night. pnpm astro check (17 files: 0 errors/warnings/hints), pnpm build (2 pages), and init.ps1 exited 0.",
       "notes": "Учесть длинные палийские составные названия без обрыва слов."
     },
     {

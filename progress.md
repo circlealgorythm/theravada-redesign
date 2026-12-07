@@ -4,7 +4,7 @@
 - **Repository root directory:** `c:\Users\circlealgorythm\Documents\доки\Projects\Theravada_site`
 - **Standard startup path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (в bash: `./init.sh`)
 - **Standard verification path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (включает `pnpm install --frozen-lockfile`, `pnpm astro check` и `pnpm build`)
-- **Highest priority unfinished feature:** `F-06` — Каталог Палийского канона (/canon) — Никаи, темы и фильтрация
+- **Highest priority unfinished feature:** `F-07` — Читалка сутты (/canon/[slug]) — мера 60-68ch, панель чтения, Popover-сноски
 - **Current blocker:** нет
 
 ---
@@ -118,3 +118,23 @@
 - **Commits:** `feat(F-05): build editorial Home page with Bodhi engraving and real theravada.ru collections` (ветка `main`).
 - **Known risks:** Внутренние маршруты `/canon`, `/canon/[slug]`, `/start` и `/articles/[slug]`, на которые ссылается Главная, будут созданы в `F-06`–`F-08` (сейчас отдают 404 — это ожидаемо по однофичевому правилу харнесса).
 - **Next best action:** В следующей сессии запустить `.\init.ps1`, перевести `F-06` в `"in_progress"` и реализовать страницу Каталога Палийского канона (`/canon`, режим `Operate`) с вкладками 5 Никай, поддержкой `?nikaya=...`, тематическим рубрикатором, живой фильтрацией, пустым состоянием и гравюрой `dhammacakka-ornament.webp`.
+
+---
+
+## Session Record — Session 6 (2026-12-07)
+- **Goal:** Выполнить фичу `F-06` — реализовать страницу Каталога Палийского канона (`/canon`) в режиме `Operate` с переключением 5 Никай, тематическим рубрикатором, живой фильтрацией, пустым состоянием и нулевым CLS.
+- **Completed:**
+  - Изучены рекомендации `impeccable` (`mode-operate.md`) и `modern-web-guidance` (`tabs` — однострочная прокручиваемая панель вкладок без переноса строк, неизменные размеры вкладок при переключении, border-подчёркивание для `forced-colors`).
+  - Реализованы [src/pages/canon/index.astro](src/pages/canon/index.astro) и [src/scripts/canon-catalog.ts](src/scripts/canon-catalog.ts):
+    - Однострочный `role="tablist"` по всем 5 Никаям (`Все`, `ДН`, `МН`, `СН`, `АН`, `КН`) с roving `tabindex`, навигацией `ArrowLeft`/`ArrowRight`/`Home`/`End`, синхронизацией URL (`?nikaya=...&theme=...&q=...`) и контекстной полосой выбранной Никаи со ссылкой на оригинальный раздел `theravada.ru`.
+    - Левая рабочая панель с мгновенным текстовым фильтром (нормализация `ё -> е` и палийской диакритики) и динамическим тематическим рубрикатором с табличными счётчиками.
+    - Реестр сутт с кодом, русским и полным палийским названием на отдельной строке (без обрыва составных палийских слов на 390px), временем чтения, числом сносок, переводчиком и чистым пустым состоянием с подсказками и сбросом.
+    - Гравюрный медальон `dhammacakka-ornament.webp` через Astro `<Image />` (`1–2 КБ` WebP), откалиброванный круговой радиальной маской и `multiply`/`screen` для полного исчезновения квадратной рамки в День, Сепия и Ночь.
+- **Verification run:**
+  - `impeccable detect --json src/pages/canon/index.astro` -> `[]` (`0` замечаний); `0` зашитых CSS-цветов вне `:root`.
+  - Проверка в браузере (`browser`-субагент, `http://127.0.0.1:4321/canon`, `1440×900` и `390×844`, День и Ночь): `0` ошибок консоли, `0px` горизонтального скролла, `0px` изменения ширины всех 6 вкладок при переключении (`CLS = 0`), прямой вход `?nikaya=kn` -> Снп 1.8, `ArrowRight` -> АН 3.65, комбинированная фильтрация (`Нравственность` -> 3 + `МН` -> 1), ввод `"dhammacakka"` -> СН 56.11, пустое состояние + подсказка `"Метта"` -> Снп 1.8, однострочные мобильные вкладки на 390px (`height=48px`), цельные палийские заголовки без переполнения и бесшовный медальон Дхаммачакки в День и Ночь.
+  - `powershell -ExecutionPolicy Bypass -File .\init.ps1`: exit code `0` (`pnpm astro check`: `17 files: 0 errors, 0 warnings, 0 hints`; `pnpm build`: `2 page(s) built`; `7/12 passing`).
+- **Evidence recorded:** в `feature_list.json` фича `F-06` переведена в `"passing"` с зафиксированным `evidence`.
+- **Commits:** `feat(F-06): add Operate-mode Pali Canon catalog (/canon) with Nikaya tabs, themes, and live filtering` (ветка `main`).
+- **Known risks:** Ссылки `/canon/[slug]` из каталога ведут на маршруты читалки сутт, которые создаются на следующем этапе `F-07`.
+- **Next best action:** В следующей сессии запустить `.\init.ps1`, перевести `F-07` в `"in_progress"` и реализовать Читалку сутты (`src/pages/canon/[slug].astro`, режим `Read`): книжная колонка `62ch`, панель чтения (размер шрифта, интерлиньяж, День/Сепия/Ночь с сохранением настроек), интерактивные Popover-сноски с безопасным позиционированием на 390px, оглавление, ссылка на оригинал `theravada.ru` и чистая версия для печати (`@media print`).

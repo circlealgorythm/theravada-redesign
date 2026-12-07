@@ -1,0 +1,1135 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import dhammacakkaOrnament from '../../assets/illustrations/dhammacakka-ornament.webp';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { normalizeSearchString } from '../../lib/search-index';
+import { withBase } from '../../lib/urls';
+
+const [rawNikayas, rawSuttas] = await Promise.all([
+  getCollection('nikayas'),
+  getCollection('suttas'),
+]);
+
+const nikayas = [...rawNikayas].sort((a, b) => a.data.order - b.data.order);
+const nikayaMap = new Map(nikayas.map((entry) => [entry.data.id, entry.data]));
+
+const NIKAYA_ORDER: Readonly<Record<string, number>> = {
+  dn: 1,
+  mn: 2,
+  sn: 3,
+  an: 4,
+  kn: 5,
+};
+
+const suttas = [...rawSuttas].sort((a, b) => {
+  const orderDiff = (NIKAYA_ORDER[a.data.nikaya] ?? 99) - (NIKAYA_ORDER[b.data.nikaya] ?? 99);
+  if (orderDiff !== 0) return orderDiff;
+  return a.data.code.localeCompare(b.data.code, 'ru');
+});
+
+const nikayaCounts = new Map<string, number>();
+for (const sutta of suttas) {
+  nikayaCounts.set(sutta.data.nikaya, (nikayaCounts.get(sutta.data.nikaya) ?? 0) + 1);
+}
+
+const themeCountMap = new Map<string, number>();
+for (const sutta of suttas) {
+  for (const theme of sutta.data.themes) {
+    themeCountMap.set(theme, (themeCountMap.get(theme) ?? 0) + 1);
+  }
+}
+
+const themesList = Array.from(themeCountMap.entries())
+  .map(([name, count]) => ({ name, count }))
+  .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ru'));
+
+function formatFootnotesCount(count: number): string {
+  if (count === 0) return 'без примечаний';
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${count} сноска`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} сноски`;
+  return `${count} сносок`;
+}
+---
+
+<BaseLayout
+  title="Палийский канон — Каталог сутт | Тхеравада.ру"
+  description="Каталог Сутта-Питаки Палийского канона на русском языке: 5 Никай (ДН, МН, СН, АН, КН), тематический рубрикатор, палийские названия и время чтения."
+>
+  <main id="main-content" class="canon-page" data-canon-catalog>
+    <header class="canon-header">
+      <div class="canon-container canon-header-grid">
+        <div class="canon-header-copy">
+          <nav class="breadcrumbs text-label" aria-label="Хлебные крошки">
+            <a href={withBase('/')}>Главная</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Палийский канон</span>
+          </nav>
+
+          <h1>Палийский канон — Сутта-Питака</h1>
+          <p class="canon-lead text-ui">
+            Рабочий каталог сутт по пяти Никаям и тематическому рубрикатору. Выберите собрание,
+            отметьте тему или начните вводить код, русское или палийское название сутты.
+          </p>
+        </div>
+
+        <div class="canon-ornament-wrap" aria-hidden="true">
+          <Image
+            src={dhammacakkaOrnament}
+            alt=""
+            class="canon-ornament"
+            widths={[160, 240]}
+            sizes="112px"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+      </div>
+    </header>
+
+    <section class="canon-nav-band" aria-label="Переключение Никай">
+      <div class="canon-container">
+        <div class="nikaya-tablist" role="tablist" aria-label="Никаи Палийского канона">
+          <button
+            type="button"
+            id="tab-all"
+            class="nikaya-tab"
+            role="tab"
+            aria-selected="true"
+            tabindex="0"
+            data-nikaya-tab="all"
+          >
+            <span class="nikaya-tab-code">Все</span>
+            <span class="nikaya-tab-label">Пять Никай</span>
+            <span class="nikaya-tab-count tabular-nums">{suttas.length}</span>
+          </button>
+
+          {
+            nikayas.map((nikaya) => (
+              <button
+                type="button"
+                id={`tab-${nikaya.data.id}`}
+                class="nikaya-tab"
+                role="tab"
+                aria-selected="false"
+                tabindex="-1"
+                data-nikaya-tab={nikaya.data.id}
+              >
+                <span class="nikaya-tab-code tabular-nums">{nikaya.data.shortCode}</span>
+                <span class="nikaya-tab-label">{nikaya.data.name.replace(' Никая', '')}</span>
+                <span class="nikaya-tab-count tabular-nums">
+                  {nikayaCounts.get(nikaya.data.id) ?? 0}
+                </span>
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="nikaya-context-stack">
+          <div class="nikaya-panel" role="tabpanel" aria-labelledby="tab-all" data-nikaya-panel="all">
+            <div class="nikaya-panel-inner">
+              <div class="nikaya-panel-main">
+                <p class="nikaya-panel-title">
+                  <strong>Сутта-Питака</strong> — пять канонических собраний проповедей Будды
+                </p>
+                <p class="nikaya-panel-desc text-ui">
+                  В прототипе представлены полные тексты и примечания по одной опорной сутте из
+                  каждой Никаи. Архитектура каталога готова к пакетному переносу всех сутт архива
+                  theravada.ru.
+                </p>
+              </div>
+              <a
+                class="nikaya-panel-ext text-label"
+                href="https://theravada.ru/Teaching/canon.htm"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Полный архив Канона на theravada.ru ↗
+              </a>
+            </div>
+          </div>
+
+          {
+            nikayas.map((nikaya) => (
+              <div
+                class="nikaya-panel"
+                role="tabpanel"
+                aria-labelledby={`tab-${nikaya.data.id}`}
+                data-nikaya-panel={nikaya.data.id}
+                hidden
+              >
+                <div class="nikaya-panel-inner">
+                  <div class="nikaya-panel-main">
+                    <p class="nikaya-panel-title">
+                      <strong>{nikaya.data.name}</strong>
+                      <span class="nikaya-panel-pali pali" lang="pi">
+                        ({nikaya.data.paliName})
+                      </span>
+                      <span class="nikaya-panel-sep" aria-hidden="true">
+                        ·
+                      </span>
+                      <span class="nikaya-panel-structure text-label tabular-nums">
+                        {nikaya.data.structure}
+                      </span>
+                    </p>
+                    <p class="nikaya-panel-desc text-ui">{nikaya.data.description}</p>
+                  </div>
+                  <a
+                    class="nikaya-panel-ext text-label"
+                    href={nikaya.data.originalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Все сутты {nikaya.data.shortCode} на theravada.ru ↗
+                  </a>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="canon-workspace" aria-label="Фильтрация и список сутт">
+      <div class="canon-container canon-workspace-grid">
+        <aside class="canon-sidebar" aria-label="Фильтр и тематический рубрикатор">
+          <div class="filter-block">
+            <label class="filter-heading text-label" for="canon-filter-input">
+              Быстрый фильтр по списку
+            </label>
+            <div class="filter-input-wrap">
+              <svg class="filter-input-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <circle cx="8.75" cy="8.75" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+                <path
+                  d="M13 13l4.25 4.25"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <input
+                id="canon-filter-input"
+                class="filter-input"
+                type="search"
+                placeholder="Код, название, пали или тема…"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                enterkeyhint="search"
+                data-canon-search
+              />
+              <button
+                type="button"
+                class="filter-clear-btn"
+                data-canon-clear-input
+                aria-label="Очистить поле фильтра"
+                hidden
+              >
+                ×
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-block">
+            <h2 class="filter-heading text-label">Тематический рубрикатор</h2>
+            <div class="theme-chips" role="group" aria-label="Темы сутт">
+              {
+                themesList.map((theme) => (
+                  <button
+                    type="button"
+                    class="theme-chip"
+                    data-theme-filter={theme.name}
+                    aria-pressed="false"
+                  >
+                    <span>{theme.name}</span>
+                    <span class="theme-chip-count tabular-nums">{theme.count}</span>
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="filter-block filter-block--external">
+            <p class="filter-archive-note text-label">
+              Нужна сутта вне выборки прототипа?
+            </p>
+            <a
+              class="filter-archive-link text-ui"
+              href="https://theravada.ru/Teaching/Canon/Suttanta/all-suttas-list.htm"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Полный список сутт на theravada.ru ↗
+            </a>
+          </div>
+        </aside>
+
+        <div class="canon-results">
+          <div class="results-toolbar">
+            <p class="results-status text-label tabular-nums" role="status" aria-live="polite" data-canon-status>
+              В каталоге прототипа: {suttas.length} сутт по всем 5 Никаям
+            </p>
+            <button
+              type="button"
+              class="results-reset-btn"
+              data-canon-reset="toolbar"
+              hidden
+            >
+              Сбросить фильтры
+            </button>
+          </div>
+
+          <ol class="catalog-list" role="list" data-canon-list>
+            {
+              suttas.map((sutta) => {
+                const nikayaInfo = nikayaMap.get(sutta.data.nikaya);
+                const searchIndexText = normalizeSearchString(
+                  [
+                    sutta.data.code,
+                    sutta.data.title,
+                    sutta.data.paliTitle,
+                    sutta.data.subtitle,
+                    sutta.data.translator,
+                    nikayaInfo?.name ?? '',
+                    nikayaInfo?.paliName ?? '',
+                    ...sutta.data.themes,
+                  ].join(' '),
+                );
+
+                return (
+                  <li
+                    class="catalog-row"
+                    data-sutta-item
+                    data-nikaya={sutta.data.nikaya}
+                    data-themes={sutta.data.themes.join('|')}
+                    data-search={searchIndexText}
+                  >
+                    <article class="catalog-entry">
+                      <div class="catalog-entry-code-col">
+                        <span class="catalog-code tabular-nums">{sutta.data.code}</span>
+                        {nikayaInfo && (
+                          <span class="catalog-nikaya-short text-label">
+                            {nikayaInfo.name.replace(' Никая', '')}
+                          </span>
+                        )}
+                      </div>
+
+                      <div class="catalog-entry-main">
+                        <h2 class="catalog-entry-title">
+                          <a class="catalog-entry-link" href={withBase(`/canon/${sutta.id}`)}>
+                            {sutta.data.title}
+                          </a>
+                        </h2>
+
+                        <p class="catalog-entry-pali pali" lang="pi">
+                          {sutta.data.paliTitle}
+                        </p>
+
+                        <p class="catalog-entry-subtitle text-ui">{sutta.data.subtitle}</p>
+
+                        <div class="catalog-entry-tags" role="group" aria-label="Темы этой сутты">
+                          {sutta.data.themes.map((theme) => (
+                            <button
+                              type="button"
+                              class="entry-tag-btn"
+                              data-inline-theme={theme}
+                              aria-pressed="false"
+                            >
+                              {theme}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div class="catalog-entry-meta">
+                        <div class="catalog-meta-lines text-label tabular-nums">
+                          <span>{sutta.data.readingMinutes} мин чтения</span>
+                          <span>{formatFootnotesCount(sutta.data.footnotes.length)}</span>
+                          <span>пер. {sutta.data.translator.split(' (')[0]}</span>
+                          {sutta.data.revisionDate && <span>ред. {sutta.data.revisionDate}</span>}
+                        </div>
+
+                        <a class="catalog-read-link text-ui" href={withBase(`/canon/${sutta.id}`)}>
+                          Читать →
+                        </a>
+                      </div>
+                    </article>
+                  </li>
+                );
+              })
+            }
+          </ol>
+
+          <div class="catalog-empty" data-canon-empty hidden>
+            <h2 class="catalog-empty-title">По выбранным условиям сутт не найдено</h2>
+            <p class="catalog-empty-desc text-ui">
+              Попробуйте снять часть фильтров, выбрать другую Никаю или воспользоваться примерами
+              запросов ниже.
+            </p>
+            <div class="catalog-empty-actions">
+              <button type="button" class="btn-primary" data-canon-reset="empty">
+                Сбросить все фильтры
+              </button>
+              <div class="empty-suggestions" role="group" aria-label="Примеры запросов">
+                <button type="button" class="suggestion-chip" data-canon-suggestion="Метта">
+                  Метта
+                </button>
+                <button type="button" class="suggestion-chip" data-canon-suggestion="Калама">
+                  Калама
+                </button>
+                <button type="button" class="suggestion-chip" data-canon-suggestion="Dhammacakka">
+                  Dhammacakka
+                </button>
+                <button type="button" class="suggestion-chip" data-canon-suggestion="Нравственность">
+                  Нравственность
+                </button>
+              </div>
+            </div>
+            <a
+              class="catalog-empty-ext text-ui"
+              href="https://theravada.ru/Teaching/canon.htm"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Искать в полном архиве Палийского канона на theravada.ru ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    import '../../scripts/canon-catalog';
+  </script>
+</BaseLayout>
+
+<style>
+  @layer components {
+    .canon-page {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canon-container {
+      max-inline-size: var(--container-max);
+      margin-inline: auto;
+      padding-inline: calc(var(--gutter-inline) + var(--safe-left))
+        calc(var(--gutter-inline) + var(--safe-right));
+    }
+
+    /* Compact Operate Header */
+    .canon-header {
+      padding-block: var(--space-lg) var(--space-lg);
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    .canon-header-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    @media (min-width: 48rem) {
+      .canon-header-grid {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--space-xl);
+      }
+    }
+
+    .canon-header-copy {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .breadcrumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      font-weight: 500;
+    }
+
+    .breadcrumbs a {
+      color: var(--color-ink-muted);
+      text-decoration: none;
+    }
+
+    .canon-lead {
+      color: var(--color-ink-secondary);
+      max-inline-size: 62ch;
+      text-wrap: pretty;
+    }
+
+    .canon-ornament-wrap {
+      display: none;
+      inline-size: 6.5rem;
+      block-size: 6.5rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 48rem) {
+      .canon-ornament-wrap {
+        display: block;
+      }
+    }
+
+    .canon-ornament {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      transform: scale(1.72);
+      filter: brightness(1.13) contrast(1.16);
+      mix-blend-mode: multiply;
+      mask-image: radial-gradient(circle at center, currentColor 36%, transparent 49%);
+    }
+
+    :global(:root[data-theme='night']) .canon-ornament {
+      filter: brightness(1.13) contrast(1.22) invert(1) sepia(0.3) saturate(0.85) brightness(0.92);
+      mix-blend-mode: screen;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :global(:root:not([data-theme])) .canon-ornament {
+        filter: brightness(1.13) contrast(1.22) invert(1) sepia(0.3) saturate(0.85) brightness(0.92);
+        mix-blend-mode: screen;
+      }
+    }
+
+    /* Single-row scrollable Nikaya Tablist + Context Strip */
+    .canon-nav-band {
+      background-color: var(--color-surface);
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    .nikaya-tablist {
+      display: flex;
+      align-items: stretch;
+      gap: var(--space-2xs);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: inline proximity;
+      scrollbar-width: none;
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    .nikaya-tablist::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nikaya-tab {
+      position: relative;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-block-size: 3rem;
+      padding: var(--space-xs) var(--space-md);
+      color: var(--color-ink-secondary);
+      font-family: var(--font-ui);
+      font-size: var(--text-ui);
+      /* Constant weight across selected/unselected prevents horizontal shift (CLS = 0) */
+      font-weight: 600;
+      white-space: nowrap;
+      scroll-snap-align: start;
+      transition: color var(--duration-press) var(--ease-out);
+    }
+
+    .nikaya-tab[aria-selected='true'] {
+      color: var(--color-accent);
+    }
+
+    /* Border-based underline survives forced-colors mode (WCAG 1.4.1) without altering box height */
+    .nikaya-tab[aria-selected='true']::after {
+      content: '';
+      position: absolute;
+      inset-inline: var(--space-xs);
+      inset-block-end: 0;
+      border-block-end: 2px solid var(--color-accent);
+    }
+
+    .nikaya-tab-code {
+      color: var(--color-secondary);
+      font-size: var(--text-label);
+    }
+
+    .nikaya-tab[aria-selected='true'] .nikaya-tab-code {
+      color: var(--color-accent);
+    }
+
+    .nikaya-tab-count {
+      padding: 0.08rem 0.4rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-pill);
+      background-color: var(--color-bg);
+      color: var(--color-ink-muted);
+      font-size: var(--text-label);
+    }
+
+    .nikaya-tab[aria-selected='true'] .nikaya-tab-count {
+      border-color: var(--color-accent);
+      background-color: var(--color-accent-subtle);
+      color: var(--color-accent);
+    }
+
+    .nikaya-context-stack {
+      display: block;
+    }
+
+    .nikaya-panel[hidden] {
+      display: none;
+    }
+
+    .nikaya-panel-inner {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding-block: var(--space-md);
+    }
+
+    @media (min-width: 64rem) {
+      .nikaya-panel-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-xl);
+      }
+    }
+
+    .nikaya-panel-main {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+      min-inline-size: 0;
+    }
+
+    .nikaya-panel-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-xs);
+      font-family: var(--font-serif);
+      font-size: var(--text-body);
+      color: var(--color-ink);
+    }
+
+    .nikaya-panel-pali {
+      color: var(--color-ink-secondary);
+      font-size: var(--text-ui);
+    }
+
+    .nikaya-panel-sep {
+      color: var(--color-ink-muted);
+    }
+
+    .nikaya-panel-structure {
+      font-family: var(--font-ui);
+      font-weight: 500;
+    }
+
+    .nikaya-panel-desc {
+      color: var(--color-ink-secondary);
+      max-inline-size: 72ch;
+      text-wrap: pretty;
+    }
+
+    .nikaya-panel-ext {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 2.75rem;
+      color: var(--color-accent);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 2-column Operate Workspace */
+    .canon-workspace {
+      padding-block: var(--space-xl) var(--space-2xl);
+    }
+
+    .canon-workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    @media (min-width: 64rem) {
+      .canon-workspace-grid {
+        grid-template-columns: minmax(15.5rem, 18rem) minmax(0, 1fr);
+        gap: var(--space-2xl);
+      }
+    }
+
+    .canon-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    @media (min-width: 64rem) {
+      .canon-sidebar {
+        position: sticky;
+        inset-block-start: 5.25rem;
+      }
+    }
+
+    .filter-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .filter-block--external {
+      padding-block-start: var(--space-md);
+      border-block-start: 1px solid var(--color-border);
+    }
+
+    .filter-heading {
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 600;
+      color: var(--color-ink-muted);
+    }
+
+    .filter-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-block-size: 2.75rem;
+      padding-inline: var(--space-sm);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-surface-elevated);
+    }
+
+    .filter-input-wrap:has(.filter-input:focus-visible) {
+      outline: 2px solid var(--color-focus-ring);
+      outline-offset: 2px;
+    }
+
+    .filter-input-icon {
+      color: var(--color-ink-muted);
+      flex-shrink: 0;
+    }
+
+    .filter-input {
+      flex: 1;
+      min-inline-size: 0;
+      min-block-size: 2.5rem;
+      border: 0;
+      background-color: transparent;
+      color: var(--color-ink);
+      font-family: var(--font-ui);
+      font-size: var(--text-input);
+    }
+
+    .filter-input::placeholder {
+      color: var(--color-ink-muted);
+    }
+
+    .filter-input:focus-visible {
+      outline: none;
+    }
+
+    .filter-clear-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 2.25rem;
+      min-block-size: 2.25rem;
+      border-radius: var(--radius-xs);
+      color: var(--color-ink-secondary);
+      font-size: var(--text-title);
+      line-height: 1;
+    }
+
+    .filter-clear-btn[hidden] {
+      display: none;
+    }
+
+    .theme-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .theme-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-block-size: 2.35rem;
+      padding: var(--space-2xs) var(--space-sm);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-pill);
+      background-color: var(--color-surface);
+      color: var(--color-ink-secondary);
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 600;
+      text-align: start;
+      transition: transform var(--duration-press) var(--ease-out);
+    }
+
+    @media (pointer: coarse) {
+      .theme-chip {
+        min-block-size: 2.75rem;
+      }
+    }
+
+    .theme-chip[aria-pressed='true'] {
+      border-color: var(--color-accent);
+      background-color: var(--color-accent-subtle);
+      color: var(--color-accent);
+    }
+
+    .theme-chip-count {
+      color: var(--color-ink-muted);
+    }
+
+    .theme-chip[aria-pressed='true'] .theme-chip-count {
+      color: var(--color-accent);
+    }
+
+    .filter-archive-note {
+      font-weight: 500;
+    }
+
+    .filter-archive-link {
+      color: var(--color-accent);
+      text-decoration: none;
+    }
+
+    /* Results Area */
+    .canon-results {
+      min-inline-size: 0;
+    }
+
+    .results-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-block-size: 2.75rem;
+      padding-block-end: var(--space-sm);
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    .results-status {
+      font-weight: 600;
+    }
+
+    .results-reset-btn {
+      min-block-size: 2.25rem;
+      padding: var(--space-2xs) var(--space-sm);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-surface);
+      color: var(--color-ink);
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 600;
+      transition: transform var(--duration-press) var(--ease-out);
+    }
+
+    .results-reset-btn[hidden] {
+      display: none;
+    }
+
+    .catalog-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .catalog-list[hidden] {
+      display: none;
+    }
+
+    .catalog-row {
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    .catalog-row[hidden] {
+      display: none;
+    }
+
+    .catalog-entry {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-sm);
+      padding-block: var(--space-lg);
+    }
+
+    @media (min-width: 48rem) {
+      .catalog-entry {
+        grid-template-columns: 6.25rem minmax(0, 1fr) 9.5rem;
+        gap: var(--space-lg);
+        align-items: start;
+      }
+    }
+
+    .catalog-entry-code-col {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    @media (min-width: 48rem) {
+      .catalog-entry-code-col {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-2xs);
+      }
+    }
+
+    .catalog-code {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.15rem 0.5rem;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-xs);
+      background-color: var(--color-surface);
+      color: var(--color-secondary);
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .catalog-nikaya-short {
+      font-weight: 500;
+    }
+
+    .catalog-entry-main {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-inline-size: 0;
+    }
+
+    .catalog-entry-title {
+      font-size: var(--text-title);
+      line-height: 1.3;
+    }
+
+    .catalog-entry-link {
+      color: var(--color-ink);
+      text-decoration: none;
+    }
+
+    /* Long Pali compound titles stay on their own full-width line to avoid mid-word breaks */
+    .catalog-entry-pali {
+      font-family: var(--font-serif);
+      font-size: var(--text-ui);
+      line-height: 1.4;
+      color: var(--color-ink-muted);
+      word-break: normal;
+      overflow-wrap: break-word;
+      hyphens: none;
+    }
+
+    .catalog-entry-subtitle {
+      color: var(--color-ink-secondary);
+      max-inline-size: 62ch;
+      text-wrap: pretty;
+    }
+
+    .catalog-entry-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2xs);
+      margin-block-start: var(--space-2xs);
+    }
+
+    .entry-tag-btn {
+      min-block-size: 1.9rem;
+      padding: 0.1rem 0.55rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xs);
+      background-color: var(--color-bg);
+      color: var(--color-ink-muted);
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 500;
+      transition: transform var(--duration-press) var(--ease-out);
+    }
+
+    @media (pointer: coarse) {
+      .entry-tag-btn {
+        min-block-size: 2.5rem;
+        padding-inline: var(--space-sm);
+      }
+    }
+
+    .entry-tag-btn[aria-pressed='true'] {
+      border-color: var(--color-accent);
+      background-color: var(--color-accent-subtle);
+      color: var(--color-accent);
+      font-weight: 600;
+    }
+
+    .catalog-entry-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (min-width: 48rem) {
+      .catalog-entry-meta {
+        flex-direction: column;
+        align-items: flex-end;
+        text-align: end;
+      }
+    }
+
+    .catalog-meta-lines {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs) var(--space-sm);
+      font-weight: 500;
+    }
+
+    @media (min-width: 48rem) {
+      .catalog-meta-lines {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: var(--space-2xs);
+      }
+    }
+
+    .catalog-read-link {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 2.75rem;
+      color: var(--color-accent);
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    /* Empty State */
+    .catalog-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-md);
+      margin-block-start: var(--space-lg);
+      padding: var(--space-xl);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background-color: var(--color-surface);
+    }
+
+    .catalog-empty[hidden] {
+      display: none;
+    }
+
+    .catalog-empty-title {
+      font-size: var(--text-title);
+    }
+
+    .catalog-empty-desc {
+      color: var(--color-ink-secondary);
+      max-inline-size: 54ch;
+    }
+
+    .catalog-empty-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 2.75rem;
+      padding: var(--space-xs) var(--space-lg);
+      border: 1px solid var(--color-accent);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+      font-family: var(--font-ui);
+      font-size: var(--text-ui);
+      font-weight: 600;
+      transition:
+        background-color var(--duration-press) var(--ease-out),
+        transform var(--duration-press) var(--ease-out);
+    }
+
+    .empty-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .suggestion-chip {
+      min-block-size: 2.75rem;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-pill);
+      background-color: var(--color-surface-elevated);
+      color: var(--color-ink);
+      font-family: var(--font-ui);
+      font-size: var(--text-ui);
+      font-weight: 500;
+      transition: transform var(--duration-press) var(--ease-out);
+    }
+
+    .catalog-empty-ext {
+      color: var(--color-accent);
+      text-decoration: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .breadcrumbs a:hover,
+      .nikaya-panel-ext:hover,
+      .filter-archive-link:hover,
+      .catalog-read-link:hover,
+      .catalog-empty-ext:hover {
+        color: var(--color-accent-hover);
+        text-decoration: underline;
+      }
+
+      .nikaya-tab:hover:not([aria-selected='true']),
+      .catalog-entry-link:hover {
+        color: var(--color-accent);
+      }
+
+      .theme-chip:hover:not([aria-pressed='true']),
+      .entry-tag-btn:hover:not([aria-pressed='true']),
+      .results-reset-btn:hover,
+      .suggestion-chip:hover {
+        background-color: var(--color-surface-subtle);
+        color: var(--color-ink);
+      }
+
+      .btn-primary:hover {
+        background-color: var(--color-accent-hover);
+        border-color: var(--color-accent-hover);
+      }
+    }
+
+    .theme-chip:active,
+    .entry-tag-btn:active,
+    .results-reset-btn:active,
+    .btn-primary:active,
+    .suggestion-chip:active {
+      transform: scale(0.97);
+    }
+  }
+</style>
