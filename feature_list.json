@@ -143,13 +143,13 @@
       "title": "Страница «С чего начать» (/start) и шаблон статьи/FAQ (/articles/[slug])",
       "user_visible_behavior": "Читатель получает структурированный гид по началу изучения Тхеравады, нативные раскрывающиеся вопросы/ответы (<details>) и связанные переходы к рекомендованным суттам.",
       "skills": ["impeccable", "modern-web-guidance", "mobile-native"],
-      "status": "not_started",
+      "status": "passing",
       "verification": [
         "Проверить рендер /start и минимум 2 реальных статей (включая «О буддизме Тхеравады»)",
         "Проверить работу <details>/<summary>, оглавления и переходов в читалку сутт",
         "Выполнить pnpm astro check && pnpm build"
       ],
-      "evidence": "",
+      "evidence": "Implemented Read-mode Getting Started guide (/start) and Articles/FAQ template (/articles/[slug]) via shared src/components/ArticleView.astro, src/scripts/article.ts, src/pages/start.astro, and src/pages/articles/[slug].astro (rendering all 3 real theravada.ru articles: s-chego-nachat, o-buddizme-theravady, voprosy-i-otvety). Features: responsive Astro <Image> engraving palm-leaf-manuscript.webp (7-56kB WebP via sharp, fetchpriority='high') with seamless multiply/screen + radial-gradient mask blending across Day/Sepia/Night; 62ch Literata measure (647.27px); mobile <details> & desktop sticky TOC with IntersectionObserver; non-exclusive native <details>/<summary> FAQ accordion (leading chevron, zero headings inside summary, 'Раскрыть все / Свернуть все' with capture-phase toggle sync, instant unclipped reveal); 'Сутты для первого чтения' links into /canon/[slug]; cross-links to sibling articles and direct original theravada.ru URLs. Static checks: impeccable detect --json returned [] (0 findings); 0 hardcoded CSS colors outside :root. Browser verification on http://127.0.0.1:4321 (1440×900 & 390×844 across /start, /articles/o-buddizme-theravady, /articles/voprosy-i-otvety): HTTP 200, 0 console errors, 0px horizontal overflow, seamless borderless palm-leaf engraving in Day & Night, #article-text 647.27px beside 17-link desktop TOC, non-exclusive 4-item FAQ + expand/collapse all sync + full unclipped answer text on 390px, live click from #related-suttas (СН 56.11) into /canon/sn-56-11-dhammacakkappavattana, 3-item FAQ on /articles/voprosy-i-otvety, and mobile <details> TOC toggle. pnpm astro check (24 files: 0 errors/warnings/hints), pnpm build (11 pages), and init.ps1 exited 0.",
       "notes": "Режим impeccable: Read."
     },
     {

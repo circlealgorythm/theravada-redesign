@@ -8,19 +8,20 @@
 - `F-04` (`passing`): общая навигационная оболочка (`Header.astro`, `Footer.astro`, `ThemeSwitcher.astro`, `SearchDialog.astro`, `src/lib/{urls,search-index}.ts`, `src/scripts/{dialog-utils,search,navigation}.ts`, интеграция в `BaseLayout.astro`).
 - `F-05` (`passing`): Главная страница (`src/pages/index.astro`, `sharp@0.35.6`) в спокойном режиме `Persuade` с бесшовной гравюрой `bodhi-branch.webp` и всеми 5 реальными коллекциями.
 - `F-06` (`passing`): Каталог Палийского канона (`src/pages/canon/index.astro`, `src/scripts/canon-catalog.ts`) в режиме `Operate` — однострочные ARIA-вкладки 5 Никай (`CLS = 0`), URL-синхронизация (`?nikaya=...`), тематический рубрикатор, живая фильтрация, пустое состояние с подсказками и бесшовный медальон `dhammacakka-ornament.webp`.
-- `F-07` (`passing`): Читалка сутты (`src/pages/canon/[slug].astro`, `src/scripts/reader.ts`, `src/env.d.ts`) в режиме `Read` — книжная мера `62ch` (`647.27px`), панель настроек чтения (`role="toolbar"`, масштаб `90–130%`, интерлиньяж, День/Сепия/Ночь с anti-FOUC сохранением в `localStorage` и `BaseLayout.astro`), интерактивные Popover-сноски (`popover="auto"`, симметричные отступы `12px` на `390px`, 27 сносок на `Снп 1.8`, возврат фокуса по `Esc`), мобильное `<details>` и десктопное `sticky` оглавление, `content-visibility: auto` ниже первого экрана, ссылки на оригинал `theravada.ru` и `@media print`.
-- Проверки `.\init.ps1`, `pnpm astro check` (`20 files: 0 errors, 0 warnings, 0 hints`) и `pnpm build` (`7 page(s) built`) пройдены чисто.
+- `F-07` (`passing`): Читалка сутты (`src/pages/canon/[slug].astro`, `src/scripts/reader.ts`, `src/env.d.ts`) в режиме `Read` — книжная мера `62ch` (`647.27px`), панель настроек чтения (`role="toolbar"`, масштаб `90–130%`, интерлиньяж, День/Сепия/Ночь с anti-FOUC сохранением), интерактивные Popover-сноски (`popover="auto"`, симметричные отступы `12px` на `390px`, 27 сносок на `Снп 1.8`, возврат фокуса по `Esc`), оглавление, `content-visibility: auto`, ссылки на оригинал `theravada.ru` и `@media print`.
+- `F-08` (`passing`): Страница «С чего начать» (`/start`) и шаблон статей/FAQ (`/articles/[slug]`) через `src/components/ArticleView.astro`, `src/scripts/article.ts`, `src/pages/start.astro` и `src/pages/articles/[slug].astro` — все 3 реальные статьи, бесшовная гравюра `palm-leaf-manuscript.webp`, нативные не-эксклюзивные `<details>/<summary>` для FAQ с «Раскрыть все / Свернуть все», мобильное и десктопное оглавление и живые переходы в читалку сутт (`/canon/[slug]`).
+- Проверки `.\init.ps1`, `pnpm astro check` (`24 files: 0 errors, 0 warnings, 0 hints`) и `pnpm build` (`11 page(s) built`) пройдены чисто.
 
 ## Changes This Session
-- Выполнена фича `F-07`: реализована и верифицирована в браузере Читалка сутты (`/canon/[slug]`) для всех 5 реальных сутт Канона.
+- Выполнена фича `F-08`: реализованы и верифицированы в браузере `/start`, `/articles/o-buddizme-theravady`, `/articles/voprosy-i-otvety` и `/articles/s-chego-nachat`. Все 11 маршрутов прототипа работают без 404.
 
 ## Still Broken or Unverified
-- Маршруты вводных статей (`/start` и `/articles/[slug]`) создаются в следующей фиче `F-08`.
+- Стресс-тест граничных случаев `break-ui` (включая ширину `320px`) и SEO/GEO-метаданные (OpenGraph, JSON-LD, `sitemap.xml`, `robots.txt`, карта 301-редиректов legacy `.htm`) планируются в следующей фиче `F-09`.
 
 ## Next Best Action
 1. Запустить `powershell -ExecutionPolicy Bypass -File .\init.ps1`.
-2. В `feature_list.json` перевести `F-08` в `"in_progress"`.
-3. Реализовать страницу «С чего начать» (`src/pages/start.astro` из `s-chego-nachat`) и шаблон статьи/FAQ (`src/pages/articles/[slug].astro` для `o-buddizme-theravady`, `voprosy-i-otvety`, `s-chego-nachat`) в режиме `Read`: гравюра `palm-leaf-manuscript.webp` (бесшовный блендинг День/Сепия/Ночь), нативные `<details>/<summary>` для `faqItems`, оглавление, переходы в читалку к `relatedSuttas` (`/canon/[slug]`) и ссылки на оригинал `theravada.ru`.
+2. В `feature_list.json` перевести `F-09` в `"in_progress"`.
+3. Выполнить `F-09`: прочитать скиллы `break-ui` и `seo-geo-pro`, прогнать стресс-тест на каталоге, читалке, поиске и статьях (включая `320px`, длинные палийские названия, 27 сносок, пустой поиск), починить найденные граничные случаи, добавить OpenGraph + canonical URLs в `BaseLayout.astro`, валидный JSON-LD (`WebSite` / `Article` / `Book` / `BreadcrumbList` / `FAQPage`), `sitemap.xml`, `robots.txt` и полную карту 301-редиректов legacy `.htm` в `vercel.json` и Apache-шаблоне (`.htaccess`).
 4. **Не трогать** правила `AGENTS.md`, `PRODUCT.md` и критерии `verification` в `feature_list.json`.
 
 ## Commands

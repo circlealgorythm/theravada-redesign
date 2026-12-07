@@ -4,7 +4,7 @@
 - **Repository root directory:** `c:\Users\circlealgorythm\Documents\доки\Projects\Theravada_site`
 - **Standard startup path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (в bash: `./init.sh`)
 - **Standard verification path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (включает `pnpm install --frozen-lockfile`, `pnpm astro check` и `pnpm build`)
-- **Highest priority unfinished feature:** `F-08` — Страница «С чего начать» (/start) и шаблон статьи/FAQ (/articles/[slug])
+- **Highest priority unfinished feature:** `F-09` — Стресс-тест break-ui, мобильная доводка и SEO/GEO-обвязка
 - **Current blocker:** нет
 
 ---
@@ -159,3 +159,22 @@
 - **Commits:** `feat(F-07): build Read-mode sutta reader (/canon/[slug]) with Popover footnotes and reader toolbar` (ветка `main`).
 - **Known risks:** Встроенный webview-браузер субагента не поддерживает `page.emulateMedia({ media: 'print' })`, поэтому `@media print` верифицирован по собранным CSS-бандлам и DOM-селекторам; живой предпросмотр печати стоит дополнительно открыть при финальной приёмке `F-10`. Внутренние маршруты `/start` и `/articles/[slug]` создаются в следующей фиче `F-08`.
 - **Next best action:** В следующей сессии запустить `.\init.ps1`, перевести `F-08` в `"in_progress"` и реализовать страницу «С чего начать» (`/start`) и шаблон статей/FAQ (`/articles/[slug]`, режим `Read`) с гравюрой `palm-leaf-manuscript.webp`, нативным `<details>/<summary>` для FAQ, оглавлением и переходами к рекомендованным суттам.
+
+---
+
+## Session Record — Session 8 (2026-12-07)
+- **Goal:** Выполнить фичу `F-08` — реализовать страницу «С чего начать» (`/start`) и шаблон статьи/FAQ (`/articles/[slug]`) в режиме `Read` с гравюрой пальмовой рукописи, нативным `<details>/<summary>` для FAQ, оглавлением и переходами в читалку сутт.
+- **Completed:**
+  - Изучен гайд `modern-web-guidance` `accordion` (не-эксклюзивные `<details>`, без заголовков внутри `<summary>`, маркер раскрытия перед текстом, кнопка «Раскрыть все / Свернуть все» с capture-синхронизацией по `toggle`).
+  - Созданы переиспользуемый компонент [src/components/ArticleView.astro](src/components/ArticleView.astro), скрипт [src/scripts/article.ts](src/scripts/article.ts) и маршруты [src/pages/start.astro](src/pages/start.astro) и [src/pages/articles/[slug].astro](src/pages/articles/[slug].astro) (рендерят `/start` и все 3 реальные статьи `s-chego-nachat`, `o-buddizme-theravady`, `voprosy-i-otvety`):
+    - Бесшовная гравюра `palm-leaf-manuscript.webp` через Astro `<Image />` (`7–56 КБ` WebP, `fetchpriority="high"`) с откалиброванным `multiply`/`screen` + эллиптической радиальной маской без прямоугольного контура в День, Сепия и Ночь.
+    - Книжная колонка `62ch` (`647.27px`), мобильное `<details>` и десктопное `sticky` оглавление (`IntersectionObserver`), нативный FAQ-аккордеон (`4` вопроса на `/start` и `3` на `/articles/voprosy-i-otvety`) с мгновенным раскрытием без обрезки, реестр «Сутты для первого чтения» с переходами в `/canon/[slug]`, перелинковка вводных материалов и ссылки на оригиналы `theravada.ru`.
+  - По итогам первой визуальной инспекции в браузере усилено растворение краёв гравюры `palm-leaf-manuscript.webp` в теме День (эллиптическая маска + white-point) и убран `overflow: clip` на `::details-content`, чтобы ответы FAQ мгновенно раскрывались полностью без единого кадра обрезки.
+- **Verification run:**
+  - `impeccable detect --json src/components/ArticleView.astro src/pages/start.astro src/pages/articles/[slug].astro` -> `[]` (`0` замечаний); `0` зашитых CSS-цветов вне `:root`.
+  - Проверка в браузере (`browser`-субагент, `http://127.0.0.1:4321`, `1440×900` и `390×844` на `/start`, `/articles/o-buddizme-theravady`, `/articles/voprosy-i-otvety`): `HTTP 200`, `0` ошибок консоли, `0px` горизонтального скролла, бесшовная гравюра в День и Ночь, `#article-text` `647.27px` рядом с `17`-пунктным оглавлением, не-эксклюзивное раскрытие 4 FAQ + «Раскрыть все / Свернуть все» + полное не обрезанное отображение ответа на `390px`, живой переход из `#related-suttas` (`СН 56.11`) в `/canon/sn-56-11-dhammacakkappavattana`, работа 3 FAQ на `/articles/voprosy-i-otvety` и мобильного `<details>` оглавления.
+  - `powershell -ExecutionPolicy Bypass -File .\init.ps1`: exit code `0` (`pnpm astro check`: `24 files: 0 errors, 0 warnings, 0 hints`; `pnpm build`: `11 page(s) built`; `9/12 passing`).
+- **Evidence recorded:** в `feature_list.json` фича `F-08` переведена в `"passing"` с зафиксированным `evidence`.
+- **Commits:** `feat(F-08): build Getting Started (/start) and Articles/FAQ (/articles/[slug]) with native details accordion` (ветка `main`).
+- **Known risks:** Все 4 целевых шаблона (Главная, Каталог, Читалка, Статьи/FAQ) и все 11 статических страниц теперь построены и связаны без 404; далее требуется формальный стресс-тест `break-ui` (включая `320px`) и SEO/GEO-обвязка (`F-09`).
+- **Next best action:** В следующей сессии запустить `.\init.ps1`, перевести `F-09` в `"in_progress"`, прогнать чек-лист `break-ui` (длинные палийские названия, 27 сносок, пустой поиск, `320–390px`) и добавить полную SEO/GEO-обвязку (`seo-geo-pro`): OpenGraph + canonical URLs, JSON-LD (`Article`/`Book`/`BreadcrumbList`/`FAQPage`), `sitemap.xml`, `robots.txt` и карту 301-редиректов legacy `.htm` для Vercel (`vercel.json`) и Apache (`.htaccess`).

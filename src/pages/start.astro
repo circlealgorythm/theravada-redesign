@@ -1,0 +1,36 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleView from '../components/ArticleView.astro';
+
+const [articles, suttas] = await Promise.all([
+  getCollection('articles'),
+  getCollection('suttas'),
+]);
+
+const startArticle = articles.find((item) => item.id === 's-chego-nachat');
+if (!startArticle) {
+  throw new Error('Required article "s-chego-nachat" was not found in content collection.');
+}
+
+const suttaMap = new Map(suttas.map((item) => [item.id, item]));
+const relatedSuttas = startArticle.data.relatedSuttas
+  .map((id) => suttaMap.get(id))
+  .filter((item): item is CollectionEntry<'suttas'> => item !== undefined);
+
+const otherArticles = articles
+  .filter((item) => item.id !== startArticle.id)
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="С чего начать изучение буддизма Тхеравады — Тхеравада.ру"
+  description={startArticle.data.summary}
+>
+  <ArticleView
+    entry={startArticle}
+    relatedSuttas={relatedSuttas}
+    otherArticles={otherArticles}
+    isStartPage={true}
+  />
+</BaseLayout>

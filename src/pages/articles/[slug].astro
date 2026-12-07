@@ -1,0 +1,51 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleView from '../../components/ArticleView.astro';
+
+export async function getStaticPaths() {
+  const [articles, suttas] = await Promise.all([
+    getCollection('articles'),
+    getCollection('suttas'),
+  ]);
+
+  const suttaMap = new Map(suttas.map((item) => [item.id, item]));
+  const sortedArticles = [...articles].sort((a, b) => a.data.order - b.data.order);
+
+  return sortedArticles.map((entry) => {
+    const relatedSuttas = entry.data.relatedSuttas
+      .map((id) => suttaMap.get(id))
+      .filter((item): item is CollectionEntry<'suttas'> => item !== undefined);
+    const otherArticles = sortedArticles.filter((item) => item.id !== entry.id);
+
+    return {
+      params: { slug: entry.id },
+      props: {
+        entry,
+        relatedSuttas,
+        otherArticles,
+      },
+    };
+  });
+}
+
+interface Props {
+  entry: CollectionEntry<'articles'>;
+  relatedSuttas: CollectionEntry<'suttas'>[];
+  otherArticles: CollectionEntry<'articles'>[];
+}
+
+const { entry, relatedSuttas, otherArticles } = Astro.props;
+---
+
+<BaseLayout
+  title={`${entry.data.title} — Тхеравада.ру`}
+  description={entry.data.summary}
+>
+  <ArticleView
+    entry={entry}
+    relatedSuttas={relatedSuttas}
+    otherArticles={otherArticles}
+    isStartPage={entry.id === 's-chego-nachat'}
+  />
+</BaseLayout>
