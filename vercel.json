@@ -17,6 +17,31 @@
       "statusCode": 301
     },
     {
+      "source": "/Teaching/teaching.htm",
+      "destination": "/canon",
+      "statusCode": 301
+    },
+    {
+      "source": "/Life/life.htm",
+      "destination": "/start",
+      "statusCode": 301
+    },
+    {
+      "source": "/About/about.htm",
+      "destination": "/about",
+      "statusCode": 301
+    },
+    {
+      "source": "/About/contacts.htm",
+      "destination": "/about",
+      "statusCode": 301
+    },
+    {
+      "source": "/Teaching/Canon/Suttanta/suttas-themes.htm",
+      "destination": "/canon",
+      "statusCode": 301
+    },
+    {
       "source": "/Teaching/Canon/Suttanta/all-suttas-list.htm",
       "destination": "/canon",
       "statusCode": 301

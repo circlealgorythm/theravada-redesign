@@ -15,7 +15,12 @@ AddDefaultCharset UTF-8
   # Legacy .htm -> new canonical routes (301 Permanent Redirect)
   RewriteRule ^index\.htm$ / [R=301,L,NC]
   RewriteRule ^Teaching/canon\.htm$ /canon [R=301,L,NC]
+  RewriteRule ^Teaching/teaching\.htm$ /canon [R=301,L,NC]
   RewriteRule ^Teaching/Canon/Suttanta/all-suttas-list\.htm$ /canon [R=301,L,NC]
+  RewriteRule ^Teaching/Canon/Suttanta/suttas-themes\.htm$ /canon [R=301,L,NC]
+  RewriteRule ^Life/life\.htm$ /start [R=301,L,NC]
+  RewriteRule ^About/about\.htm$ /about [R=301,L,NC]
+  RewriteRule ^About/contacts\.htm$ /about [R=301,L,NC]
 
   # Five Nikayas
   RewriteRule ^Teaching/Canon/Suttanta/digha\.htm$ /canon?nikaya=dn [R=301,L,NC,QSA]

@@ -1,0 +1,431 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema, toAbsoluteUrl, type JsonLdObject } from '../lib/seo';
+import { withBase } from '../lib/urls';
+
+const pageTitle = 'О нас — Группа «Тхеравада.ру» | Контакты и поддержка';
+const pageDescription =
+  'Проект «theravada.ru» создан и поддерживается Санкт-Петербургской общиной буддистов Тхеравады. Контакты редакции, центр в Санкт-Петербурге и реквизиты поддержки.';
+
+const aboutUrl = toAbsoluteUrl('/about', Astro.site);
+const aboutJsonLd: JsonLdObject[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    '@id': `${aboutUrl}#about`,
+    url: aboutUrl,
+    name: pageTitle,
+    description: pageDescription,
+    inLanguage: 'ru',
+    sameAs: 'https://theravada.ru/About/about.htm',
+  },
+  buildBreadcrumbSchema(
+    [
+      { name: 'Главная', path: '/' },
+      { name: 'О нас', path: '/about' },
+    ],
+    Astro.site,
+  ),
+];
+
+const cryptoWallets = [
+  { label: 'BTC', address: 'bc1qufr0zmy3vr7sl84enh2t2f36mdca6qgxshem2x' },
+  { label: 'LTC', address: 'ltc1qzu5vmc7wjrf6ptlf7a87fcya99tv0k94ws99t7' },
+  { label: 'ETH (USDT ERC-20)', address: '0xBF31B84201159a2951AE7CF7f3Dc8880Fc6b396B' },
+  { label: 'TRX (USDT TRC-20)', address: 'TAbc1iA35x7q5myQA8JDwpgw4e1ru4WwW2' },
+  { label: 'SOL', address: '27itE2E35TowVao56A3stFVvZMHPqdhprKeFMftqViHq' },
+] as const;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  ogType="website"
+  canonicalPath="/about"
+  jsonLd={aboutJsonLd}
+>
+  <main id="main-content" class="about-main">
+    <article class="about-shell" aria-labelledby="about-title">
+      <nav class="breadcrumbs" aria-label="Навигация по разделам">
+        <ol class="breadcrumbs-list" role="list">
+          <li><a class="breadcrumbs-link" href={withBase('/')}>Главная</a></li>
+          <li aria-hidden="true" class="breadcrumbs-sep">/</li>
+          <li class="breadcrumbs-current" aria-current="page">О нас</li>
+        </ol>
+      </nav>
+
+      <header class="about-header">
+        <div class="about-meta-top">
+          <span class="about-badge">О проекте</span>
+          <a
+            class="about-origin-link text-label"
+            href="https://theravada.ru/About/about.htm"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Оригинал на theravada.ru ↗
+          </a>
+        </div>
+        <h1 id="about-title" class="about-title">Группа «Тхеравада.ру»</h1>
+        <p class="about-lead prose">
+          Проект «theravada.ru» создан и поддерживается Санкт-Петербургской общиной буддистов
+          Тхеравады. Будем признательны за любые отзывы, поправки и пожелания, а также с
+          удовольствием ответим на ваши вопросы и предложения.
+        </p>
+        <p class="about-center text-ui">
+          Сайт буддийского центра Тхеравада.ру:{' '}
+          <a href="http://www.spb.theravada.ru" target="_blank" rel="noopener noreferrer">
+            www.spb.theravada.ru
+          </a>{' '}
+          (Санкт-Петербург) ·{' '}
+          <a href="http://www.forum.theravada.ru/" target="_blank" rel="noopener noreferrer">
+            Форум ↗
+          </a>{' '}
+          ·{' '}
+          <a href="https://vk.com/theravada_ru" target="_blank" rel="noopener noreferrer">
+            ВКонтакте ↗
+          </a>
+        </p>
+      </header>
+
+      <section class="about-section" aria-labelledby="contacts-heading">
+        <h2 id="contacts-heading" class="about-section-heading">Контакты редакции</h2>
+        <div class="contacts-grid">
+          <div class="contact-card">
+            <a class="contact-email" href="mailto:theravada@list.ru">theravada@list.ru</a>
+            <p class="contact-note text-ui">
+              Адрес по вопросам сотрудничества, по всем общим вопросам, предложениям и замечаниям.
+            </p>
+          </div>
+          <div class="contact-card">
+            <a class="contact-email" href="mailto:azimuthus@gmail.com">azimuthus@gmail.com</a>
+            <p class="contact-note text-ui">
+              Адрес по «техническим» вопросам: по переводам, опечаткам, ошибкам, неправильным
+              ссылкам и так далее.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-section" aria-labelledby="support-project-heading">
+        <h2 id="support-project-heading" class="about-section-heading">Поддержка проекта</h2>
+        <p class="about-copy prose">
+          Вы можете оказать посильную помощь посредством электронных кошельков:
+        </p>
+
+        <div class="support-blocks">
+          <div class="support-card">
+            <h3 class="support-card-title">ЮMoney</h3>
+            <p class="support-value tabular-nums">410011349807816 — рубли</p>
+          </div>
+
+          <div class="support-card">
+            <h3 class="support-card-title">Счёт в Сбербанке</h3>
+            <p class="support-value tabular-nums">40817810755761417679 — рубли</p>
+            <details class="bank-details">
+              <summary class="bank-details-summary">Посмотреть реквизиты счёта</summary>
+              <dl class="bank-dl">
+                <div>
+                  <dt>Банк получателя</dt>
+                  <dd>СЕВЕРО-ЗАПАДНЫЙ БАНК ОАО «СБЕРБАНК РОССИИ»</dd>
+                </div>
+                <div>
+                  <dt>К/СЧ</dt>
+                  <dd class="tabular-nums">30101810500000000653</dd>
+                </div>
+                <div>
+                  <dt>БИК</dt>
+                  <dd class="tabular-nums">044030653</dd>
+                </div>
+                <div>
+                  <dt>ИНН / ОКПО / ОКОНХ / КПП</dt>
+                  <dd class="tabular-nums">7707083893 / 09171401 / 96130 / 783502001</dd>
+                </div>
+                <div>
+                  <dt>Счёт получателя</dt>
+                  <dd class="tabular-nums">40817810755761417679</dd>
+                </div>
+                <div>
+                  <dt>Получатель</dt>
+                  <dd>Мокроусов Вадим Викторович</dd>
+                </div>
+                <div>
+                  <dt>Номер банковской карты</dt>
+                  <dd class="tabular-nums">4276 5500 2002 5576</dd>
+                </div>
+              </dl>
+            </details>
+          </div>
+
+          <div class="support-card support-card--wide">
+            <h3 class="support-card-title">Криптовалюта</h3>
+            <dl class="crypto-list">
+              {
+                cryptoWallets.map((wallet) => (
+                  <div class="crypto-row">
+                    <dt class="crypto-label text-label">{wallet.label}</dt>
+                    <dd class="crypto-address tabular-nums">{wallet.address}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-section" aria-labelledby="support-monk-heading">
+        <h2 id="support-monk-heading" class="about-section-heading">
+          Поддержка монаха в Санкт-Петербурге
+        </h2>
+        <p class="about-copy prose">
+          Также можете поддержать непосредственно нашего монаха, бханте Панньяавудхо, проживающего
+          в Санкт-Петербурге. Монахи в буддийских странах традиционно живут на пожертвования мирян,
+          которые обеспечивают четыре необходимости для их жизни: пищу, одежду, кров и лекарства. В
+          нашей стране, где буддийское сообщество невелико, монахам приходится жить в гораздо более
+          сложных условиях, поэтому любая помощь будет воспринята с благодарностью.
+        </p>
+
+        <div class="support-blocks">
+          <div class="support-card">
+            <h3 class="support-card-title">WebMoney</h3>
+            <p class="support-value tabular-nums">Z220454021559 — доллары</p>
+            <p class="support-value tabular-nums">E184373271611 — евро</p>
+          </div>
+          <div class="support-card">
+            <h3 class="support-card-title">Карта СберБанка</h3>
+            <p class="support-value tabular-nums">4817 7601 8001 0666</p>
+          </div>
+          <div class="support-card">
+            <h3 class="support-card-title">Яндекс.Деньги</h3>
+            <p class="support-value tabular-nums">41001600308160 — рубли</p>
+          </div>
+        </div>
+      </section>
+    </article>
+  </main>
+</BaseLayout>
+
+<style>
+  @layer components {
+    .about-main {
+      max-inline-size: var(--container-max);
+      margin-inline: auto;
+      padding-block: var(--space-lg) var(--space-2xl);
+      padding-inline: calc(var(--gutter-inline) + var(--safe-left))
+        calc(var(--gutter-inline) + var(--safe-right));
+    }
+
+    .about-shell {
+      max-inline-size: var(--container-narrow);
+    }
+
+    .breadcrumbs {
+      margin-block-end: var(--space-lg);
+    }
+
+    .breadcrumbs-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2xs) var(--space-xs);
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      color: var(--color-ink-muted);
+    }
+
+    .breadcrumbs-link {
+      color: var(--color-ink-secondary);
+      text-decoration: none;
+    }
+
+    .breadcrumbs-sep {
+      color: var(--color-border-strong);
+    }
+
+    .breadcrumbs-current {
+      color: var(--color-ink);
+      font-weight: 600;
+    }
+
+    .about-header {
+      padding-block-end: var(--space-xl);
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    .about-meta-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      margin-block-end: var(--space-sm);
+    }
+
+    .about-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--radius-xs);
+      background-color: var(--color-accent-subtle);
+      color: var(--color-accent);
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 700;
+    }
+
+    .about-origin-link {
+      color: var(--color-ink-secondary);
+      text-decoration: none;
+    }
+
+    .about-title {
+      margin-block-end: var(--space-md);
+    }
+
+    .about-lead {
+      margin-block-end: var(--space-md);
+    }
+
+    .about-center {
+      color: var(--color-ink-secondary);
+    }
+
+    .about-section {
+      padding-block: var(--space-xl);
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    .about-section:last-child {
+      border-block-end: 0;
+    }
+
+    .about-section-heading {
+      font-size: var(--text-headline);
+      margin-block-end: var(--space-md);
+    }
+
+    .about-copy {
+      margin-block-end: var(--space-lg);
+    }
+
+    .contacts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      gap: var(--space-md);
+    }
+
+    .contact-card,
+    .support-card {
+      padding: var(--space-md);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background-color: var(--color-surface);
+    }
+
+    .contact-email {
+      display: inline-block;
+      margin-block-end: var(--space-xs);
+      font-family: var(--font-serif);
+      font-size: var(--text-title);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .contact-note {
+      color: var(--color-ink-secondary);
+    }
+
+    .support-blocks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      gap: var(--space-md);
+    }
+
+    .support-card--wide {
+      grid-column: 1 / -1;
+    }
+
+    .support-card-title {
+      font-size: var(--text-title);
+      margin-block-end: var(--space-xs);
+    }
+
+    .support-value {
+      font-family: var(--font-ui);
+      font-size: var(--text-ui);
+      font-weight: 600;
+      color: var(--color-ink);
+      overflow-wrap: anywhere;
+    }
+
+    .bank-details {
+      margin-block-start: var(--space-sm);
+    }
+
+    .bank-details-summary {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 2.5rem;
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 600;
+      color: var(--color-accent);
+      cursor: pointer;
+    }
+
+    .bank-dl {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-block-start: var(--space-sm);
+      padding-block-start: var(--space-sm);
+      border-block-start: 1px solid var(--color-border);
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+    }
+
+    .bank-dl dt {
+      color: var(--color-ink-muted);
+      font-weight: 600;
+    }
+
+    .bank-dl dd {
+      color: var(--color-ink);
+      overflow-wrap: anywhere;
+    }
+
+    .crypto-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .crypto-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+      padding-block-end: var(--space-xs);
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    .crypto-row:last-child {
+      padding-block-end: 0;
+      border-block-end: 0;
+    }
+
+    .crypto-address {
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      color: var(--color-ink);
+      overflow-wrap: anywhere;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .breadcrumbs-link:hover,
+      .about-origin-link:hover {
+        color: var(--color-accent);
+        text-decoration: underline;
+      }
+    }
+  }
+</style>

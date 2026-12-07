@@ -4,16 +4,57 @@ import { isNavActive, withBase } from '../lib/urls';
 
 const pathname = Astro.url.pathname;
 
-const navItems = [
-  { label: 'Главная', path: '/' },
-  { label: 'Палийский канон', path: '/canon' },
-  { label: 'С чего начать', path: '/start' },
-  { label: 'О Тхераваде', path: '/articles/o-buddizme-theravady' },
-] as const;
+interface NavItem {
+  readonly label: string;
+  readonly href: string;
+  readonly external?: boolean;
+  readonly matchPrefixes?: readonly string[];
+  readonly title?: string;
+}
 
-const drawerExtraLinks = [
-  { label: 'Частые вопросы', path: '/articles/voprosy-i-otvety' },
-] as const;
+const navItems: readonly NavItem[] = [
+  {
+    label: 'Учение',
+    href: '/canon',
+    matchPrefixes: ['/canon'],
+    title: 'Учение и Палийский канон',
+  },
+  {
+    label: 'История',
+    href: 'https://theravada.ru/History/history.htm',
+    external: true,
+    title: 'История и современность на theravada.ru',
+  },
+  {
+    label: 'Жизнь',
+    href: '/start',
+    matchPrefixes: ['/start', '/articles'],
+    title: 'Буддийская жизнь — С чего начать и статьи',
+  },
+  {
+    label: 'О нас',
+    href: '/about',
+    matchPrefixes: ['/about'],
+    title: 'О нас и контакты общины',
+  },
+  {
+    label: 'Галерея',
+    href: 'https://theravada.ru/Gallery/gallery.htm',
+    external: true,
+    title: 'Галерея на theravada.ru',
+  },
+  {
+    label: 'Форум',
+    href: 'http://www.forum.theravada.ru/',
+    external: true,
+    title: 'Форум Буддизма Тхеравады',
+  },
+];
+
+const drawerExtraLinks: readonly NavItem[] = [
+  { label: 'О буддизме Тхеравады', href: '/articles/o-buddizme-theravady' },
+  { label: 'Частые вопросы (FAQ)', href: '/articles/voprosy-i-otvety' },
+];
 ---
 
 <header class="site-header">
@@ -34,7 +75,7 @@ const drawerExtraLinks = [
       </span>
       <span class="site-brand-text">
         <span class="site-brand-name">Тхеравада.ру</span>
-        <span class="site-brand-tagline">Буддизм южной традиции</span>
+        <span class="site-brand-tagline">Буддизм · Учение Старцев</span>
       </span>
     </a>
 
@@ -42,15 +83,23 @@ const drawerExtraLinks = [
       <ul class="site-nav-list" role="list">
         {
           navItems.map((item) => {
-            const active = isNavActive(pathname, item.path);
+            const active = !item.external && isNavActive(pathname, item.href, item.matchPrefixes);
             return (
               <li>
                 <a
                   class="site-nav-link"
-                  href={withBase(item.path)}
+                  href={item.external ? item.href : withBase(item.href)}
+                  target={item.external ? '_blank' : undefined}
+                  rel={item.external ? 'noopener noreferrer' : undefined}
                   aria-current={active ? 'page' : undefined}
+                  title={item.title}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  {item.external && (
+                    <span class="site-nav-ext" aria-hidden="true">
+                      ↗
+                    </span>
+                  )}
                 </a>
               </li>
             );
@@ -160,18 +209,35 @@ const drawerExtraLinks = [
 
       <nav class="drawer-nav" aria-label="Разделы библиотеки">
         <ul class="drawer-nav-list" role="list">
+          <li>
+            <a
+              class="drawer-nav-link"
+              href={withBase('/')}
+              aria-current={isNavActive(pathname, '/') ? 'page' : undefined}
+              data-drawer-link
+            >
+              Главная
+            </a>
+          </li>
           {
             [...navItems, ...drawerExtraLinks].map((item) => {
-              const active = isNavActive(pathname, item.path);
+              const active = !item.external && isNavActive(pathname, item.href, item.matchPrefixes);
               return (
                 <li>
                   <a
                     class="drawer-nav-link"
-                    href={withBase(item.path)}
+                    href={item.external ? item.href : withBase(item.href)}
+                    target={item.external ? '_blank' : undefined}
+                    rel={item.external ? 'noopener noreferrer' : undefined}
                     aria-current={active ? 'page' : undefined}
-                    data-drawer-link
+                    data-drawer-link={!item.external ? '' : undefined}
                   >
-                    {item.label}
+                    <span>{item.label}</span>
+                    {item.external && (
+                      <span class="ext-arrow" aria-hidden="true">
+                        ↗
+                      </span>
+                    )}
                   </a>
                 </li>
               );
@@ -296,8 +362,9 @@ const drawerExtraLinks = [
     .site-nav-link {
       display: inline-flex;
       align-items: center;
+      gap: 0.18rem;
       min-block-size: 2.75rem;
-      padding-inline: var(--space-sm);
+      padding-inline: var(--space-xs);
       border-block-end: 2px solid transparent;
       color: var(--color-ink-secondary);
       font-family: var(--font-ui);
@@ -308,6 +375,18 @@ const drawerExtraLinks = [
       transition:
         color var(--duration-press) var(--ease-out),
         border-color var(--duration-press) var(--ease-out);
+    }
+
+    .site-nav-ext {
+      font-size: var(--text-label);
+      color: var(--color-ink-muted);
+      line-height: 1;
+    }
+
+    @media (min-width: 72rem) {
+      .site-nav-link {
+        padding-inline: var(--space-sm);
+      }
     }
 
     .site-nav-link[aria-current='page'] {
@@ -404,7 +483,9 @@ const drawerExtraLinks = [
       .site-brand-tagline {
         display: block;
       }
+    }
 
+    @media (min-width: 30rem) and (max-width: 63.99rem) {
       .header-search-label {
         display: inline;
       }
@@ -421,6 +502,12 @@ const drawerExtraLinks = [
 
       .header-menu-btn {
         display: none;
+      }
+    }
+
+    @media (min-width: 74rem) {
+      .header-search-label {
+        display: inline;
       }
 
       .header-search-kbd {
@@ -565,6 +652,8 @@ const drawerExtraLinks = [
     .drawer-nav-link {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
       min-block-size: 3rem;
       padding-inline: var(--space-md);
       border-radius: var(--radius-sm);

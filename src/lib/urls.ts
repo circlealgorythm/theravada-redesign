@@ -23,12 +23,18 @@ function stripBase(pathname: string): string {
 /**
  * Determines whether a top-level navigation item matches the current route.
  */
-export function isNavActive(currentPathname: string, itemPath: string): boolean {
+export function isNavActive(
+  currentPathname: string,
+  itemPath: string,
+  extraPrefixes: readonly string[] = [],
+): boolean {
   const current = stripBase(currentPathname);
-  const target = itemPath.replace(/\/+$/, '') || '/';
+  const targets = [itemPath, ...extraPrefixes].map((p) => p.replace(/\/+$/, '') || '/');
 
-  if (target === '/') {
-    return current === '/';
-  }
-  return current === target || current.startsWith(`${target}/`);
+  return targets.some((target) => {
+    if (target === '/') {
+      return current === '/';
+    }
+    return current === target || current.startsWith(`${target}/`);
+  });
 }

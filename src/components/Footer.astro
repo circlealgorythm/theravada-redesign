@@ -4,22 +4,38 @@ import { withBase } from '../lib/urls';
 
 const nikayas = (await getCollection('nikayas')).sort((a, b) => a.data.order - b.data.order);
 
-const libraryLinks = [
-  { label: 'Главная', path: '/' },
-  { label: 'Каталог Палийского канона', path: '/canon' },
-  { label: 'С чего начать изучение', path: '/start' },
-  { label: 'О буддизме Тхеравады', path: '/articles/o-buddizme-theravady' },
-  { label: 'Частые вопросы (FAQ)', path: '/articles/voprosy-i-otvety' },
-] as const;
+interface FooterLink {
+  readonly label: string;
+  readonly href: string;
+  readonly external?: boolean;
+}
 
-const externalLinks = [
-  { label: 'Оригинальный сайт theravada.ru', href: 'https://theravada.ru/' },
-  { label: 'Форум Буддизма Тхеравады', href: 'http://www.forum.theravada.ru/' },
-  { label: 'Палийский Канон на theravada.ru', href: 'https://theravada.ru/Teaching/canon.htm' },
-  { label: 'Новости и обновления архива', href: 'https://theravada.ru/News/site-news.htm' },
-  { label: 'Благословения Учителей', href: 'https://theravada.ru/blessings.htm' },
-  { label: 'О проекте и контакты', href: 'https://theravada.ru/About/about.htm' },
-] as const;
+const siteSectionLinks: readonly FooterLink[] = [
+  { label: 'Учение', href: '/canon' },
+  { label: 'История', href: 'https://theravada.ru/History/history.htm', external: true },
+  { label: 'Жизнь', href: '/start' },
+  { label: 'О нас', href: '/about' },
+  { label: 'Галерея', href: 'https://theravada.ru/Gallery/gallery.htm', external: true },
+  { label: 'Форум', href: 'http://www.forum.theravada.ru/', external: true },
+  { label: 'Новое', href: 'https://theravada.ru/News/site-news.htm', external: true },
+  { label: 'Карта сайта', href: 'https://theravada.ru/site-map.htm', external: true },
+];
+
+const communityLinks: readonly FooterLink[] = [
+  { label: 'С чего начать', href: '/start' },
+  { label: 'О буддизме Тхеравады', href: '/articles/o-buddizme-theravady' },
+  { label: 'Частые вопросы', href: '/articles/voprosy-i-otvety' },
+  { label: 'Благословение Бхиккху Бодхи', href: 'https://theravada.ru/blessings.htm', external: true },
+  {
+    label: 'Благословение Ратанасары Махатхеры',
+    href: 'https://theravada.ru/blessings2.htm',
+    external: true,
+  },
+  { label: 'Печатный Канон (изд. «Ганга»)', href: 'https://www.ganga.ru/series/paliyskiy-kanon', external: true },
+  { label: 'Сообщество ВКонтакте', href: 'https://vk.com/theravada_ru', external: true },
+  { label: 'Буддийский центр (СПб)', href: 'http://www.spb.theravada.ru', external: true },
+  { label: 'Контакты', href: '/about' },
+];
 ---
 
 <footer class="site-footer">
@@ -28,9 +44,12 @@ const externalLinks = [
       <div class="footer-col footer-col--about">
         <a class="footer-brand" href={withBase('/')}>Тхеравада.ру</a>
         <p class="footer-summary text-ui">
-          Благотворительный концепт-редизайн русскоязычной библиотеки Палийского канона. Все сутты,
-          переводы, примечания и статьи взяты напрямую с оригинального сайта без изменений и
-          сохраняют ссылки на первоисточники.
+          Буддизм · Учение Старцев. Проект «theravada.ru» создан и поддерживается
+          Санкт-Петербургской общиной буддистов Тхеравады (<a
+            href="http://www.spb.theravada.ru"
+            target="_blank"
+            rel="noopener noreferrer">www.spb.theravada.ru</a
+          >).
         </p>
         <p class="footer-status text-label">
           Режим чтения: <span data-theme-status>День</span>
@@ -38,13 +57,23 @@ const externalLinks = [
       </div>
 
       <nav class="footer-col" aria-labelledby="footer-sections-heading">
-        <h2 id="footer-sections-heading" class="footer-heading">Разделы прототипа</h2>
+        <h2 id="footer-sections-heading" class="footer-heading">Разделы сайта</h2>
         <ul class="footer-list" role="list">
           {
-            libraryLinks.map((link) => (
+            siteSectionLinks.map((link) => (
               <li>
-                <a class="footer-link" href={withBase(link.path)}>
-                  {link.label}
+                <a
+                  class:list={['footer-link', link.external && 'footer-ext-link']}
+                  href={link.external ? link.href : withBase(link.href)}
+                  target={link.external ? '_blank' : undefined}
+                  rel={link.external ? 'noopener noreferrer' : undefined}
+                >
+                  <span>{link.label}</span>
+                  {link.external && (
+                    <span class="footer-ext-arrow" aria-hidden="true">
+                      ↗
+                    </span>
+                  )}
                 </a>
               </li>
             ))
@@ -53,7 +82,7 @@ const externalLinks = [
       </nav>
 
       <nav class="footer-col" aria-labelledby="footer-canon-heading">
-        <h2 id="footer-canon-heading" class="footer-heading">Пять Никай Канона</h2>
+        <h2 id="footer-canon-heading" class="footer-heading">Палийский Канон</h2>
         <ul class="footer-list" role="list">
           {
             nikayas.map((nikaya) => (
@@ -68,22 +97,24 @@ const externalLinks = [
         </ul>
       </nav>
 
-      <nav class="footer-col" aria-labelledby="footer-archive-heading">
-        <h2 id="footer-archive-heading" class="footer-heading">Оригинальный архив</h2>
+      <nav class="footer-col" aria-labelledby="footer-community-heading">
+        <h2 id="footer-community-heading" class="footer-heading">Материалы и связи</h2>
         <ul class="footer-list" role="list">
           {
-            externalLinks.map((link) => (
+            communityLinks.map((link) => (
               <li>
                 <a
-                  class="footer-link footer-ext-link"
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  class:list={['footer-link', link.external && 'footer-ext-link']}
+                  href={link.external ? link.href : withBase(link.href)}
+                  target={link.external ? '_blank' : undefined}
+                  rel={link.external ? 'noopener noreferrer' : undefined}
                 >
                   <span>{link.label}</span>
-                  <span class="footer-ext-arrow" aria-hidden="true">
-                    ↗
-                  </span>
+                  {link.external && (
+                    <span class="footer-ext-arrow" aria-hidden="true">
+                      ↗
+                    </span>
+                  )}
                 </a>
               </li>
             ))
@@ -94,10 +125,10 @@ const externalLinks = [
 
     <div class="footer-bottom">
       <p class="footer-colophon text-label">
-        Тексты Палийского канона, переводы и комментарии принадлежат авторам и редакции
-        <a href="https://theravada.ru/" target="_blank" rel="noopener noreferrer">theravada.ru</a>.
+        © theravada.ru — при копировании материалов просьба ставить прямую ссылку на наш сайт ·
+        Тхеравада.ру — буддизм южной традиции
       </p>
-      <a class="footer-top-link text-label" href="#main-content">К началу текста ↑</a>
+      <a class="footer-top-link text-label" href="#main-content">К началу ↑</a>
     </div>
   </div>
 </footer>
