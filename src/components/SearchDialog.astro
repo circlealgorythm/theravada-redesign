@@ -49,7 +49,16 @@ const serializedIndex = JSON.stringify(searchItems).replace(/</g, '\\u003c');
           aria-label="Очистить поисковый запрос"
           hidden
         >
-          Очистить
+          <svg class="search-action-icon" viewBox="0 0 18 18" width="16" height="16" aria-hidden="true">
+            <path
+              d="M5 5l8 8M13 5l-8 8"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="search-clear-text">Очистить</span>
         </button>
       </div>
 
@@ -59,6 +68,15 @@ const serializedIndex = JSON.stringify(searchItems).replace(/</g, '\\u003c');
         data-search-close
         aria-label="Закрыть поиск"
       >
+        <svg class="search-close-icon" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
+          <path
+            d="M4.5 4.5l9 9M13.5 4.5l-9 9"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
+        </svg>
         <span class="search-close-text">Закрыть</span>
         <kbd class="search-close-kbd" aria-hidden="true">Esc</kbd>
       </button>
@@ -200,6 +218,7 @@ const serializedIndex = JSON.stringify(searchItems).replace(/</g, '\\u003c');
       align-items: center;
       justify-content: center;
       gap: var(--space-xs);
+      min-inline-size: 2.75rem;
       min-block-size: 2.75rem;
       padding-inline: var(--space-sm);
       border: 1px solid var(--color-border);
@@ -211,6 +230,47 @@ const serializedIndex = JSON.stringify(searchItems).replace(/</g, '\\u003c');
       font-weight: 600;
       flex-shrink: 0;
       transition: transform var(--duration-press) var(--ease-out);
+    }
+
+    .search-clear-btn {
+      min-inline-size: 2.25rem;
+      min-block-size: 2.25rem;
+      padding-inline: var(--space-xs);
+    }
+
+    .search-action-icon,
+    .search-close-icon {
+      flex-shrink: 0;
+    }
+
+    .search-clear-text,
+    .search-close-text {
+      display: none;
+    }
+
+    @media (min-width: 34rem) {
+      .search-clear-text,
+      .search-close-text {
+        display: inline;
+      }
+
+      .search-close-icon {
+        display: none;
+      }
+
+      .search-clear-btn {
+        padding-inline: var(--space-sm);
+      }
+    }
+
+    @media (max-width: 33.99rem) {
+      .search-close-btn {
+        padding-inline: 0;
+      }
+
+      .search-close-kbd {
+        display: none !important;
+      }
     }
 
     .search-clear-btn[hidden] {
@@ -363,12 +423,14 @@ const serializedIndex = JSON.stringify(searchItems).replace(/</g, '\\u003c');
       font-weight: 600;
       line-height: 1.3;
       color: var(--color-ink);
+      overflow-wrap: anywhere;
     }
 
     .search-results :global(.search-result-pali) {
       font-family: var(--font-serif);
       font-size: var(--text-ui);
       color: var(--color-ink-secondary);
+      overflow-wrap: anywhere;
     }
 
     .search-results :global(.search-result-subtitle) {
@@ -395,13 +457,16 @@ const serializedIndex = JSON.stringify(searchItems).replace(/</g, '\\u003c');
       align-items: flex-start;
       gap: var(--space-sm);
       padding: var(--space-lg) var(--space-md);
+      max-inline-size: 100%;
     }
 
     .search-results :global(.search-empty-title) {
+      max-inline-size: 100%;
       font-family: var(--font-serif);
       font-size: var(--text-title);
       font-weight: 600;
       color: var(--color-ink);
+      overflow-wrap: anywhere;
     }
 
     .search-results :global(.search-empty-hint) {

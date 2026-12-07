@@ -4,7 +4,7 @@
 - **Repository root directory:** `c:\Users\circlealgorythm\Documents\доки\Projects\Theravada_site`
 - **Standard startup path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (в bash: `./init.sh`)
 - **Standard verification path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (включает `pnpm install --frozen-lockfile`, `pnpm astro check` и `pnpm build`)
-- **Highest priority unfinished feature:** `F-09` — Стресс-тест break-ui, мобильная доводка и SEO/GEO-обвязка
+- **Highest priority unfinished feature:** `F-10` — Сквозная приёмка (impeccable critique/audit/polish + browser 1440/768/390 + a11y + LCP)
 - **Current blocker:** нет
 
 ---
@@ -178,3 +178,28 @@
 - **Commits:** `feat(F-08): build Getting Started (/start) and Articles/FAQ (/articles/[slug]) with native details accordion` (ветка `main`).
 - **Known risks:** Все 4 целевых шаблона (Главная, Каталог, Читалка, Статьи/FAQ) и все 11 статических страниц теперь построены и связаны без 404; далее требуется формальный стресс-тест `break-ui` (включая `320px`) и SEO/GEO-обвязка (`F-09`).
 - **Next best action:** В следующей сессии запустить `.\init.ps1`, перевести `F-09` в `"in_progress"`, прогнать чек-лист `break-ui` (длинные палийские названия, 27 сносок, пустой поиск, `320–390px`) и добавить полную SEO/GEO-обвязку (`seo-geo-pro`): OpenGraph + canonical URLs, JSON-LD (`Article`/`Book`/`BreadcrumbList`/`FAQPage`), `sitemap.xml`, `robots.txt` и карту 301-редиректов legacy `.htm` для Vercel (`vercel.json`) и Apache (`.htaccess`).
+
+---
+
+## Session Record — Session 9 (2026-12-07)
+- **Goal:** Выполнить фичу `F-09` — провести стресс-тест `break-ui` на экстремальной ширине `320–390px` и граничных данных, устранить найденные сбои и внедрить полную SEO/GEO-обвязку с картой 301-редиректов legacy `.htm`.
+- **Completed:**
+  - Прогнан боевой стресс-тест `break-ui` в браузере на `320×667` across all 4 templates (`/`, `/canon`, `/canon/mn-61-ambalatthika-rahulovada` с масштабом `130%`, `/canon/snp-1-8-metta` с `27` сносками, `/canon/dn-31-sigalavada` с `0` сносок и `15` разделами, `/start`, `#site-search-dialog`, `#mobile-nav-dialog`). Найдены и устранены все 5 граничных проблем:
+    1. [src/components/Header.astro](src/components/Header.astro): ниже `24rem` кнопка меню стала квадратной `44×44px` (устранён глобальный overflow `+33px` на `320px`; правый край теперь `294.73px <= 305px`, `0px` горизонтального скролла) + добавлен `flex-shrink: 0` и увеличенный вертикальный padding на `.drawer-search-trigger`.
+    2. [src/components/SearchDialog.astro](src/components/SearchDialog.astro): ниже `34rem` кнопки «Очистить» и «Закрыть» стали компактными иконками `×` (поле ввода на `320px` выросло с `14.84px` до `132–176px`), добавлен `overflow-wrap: anywhere` на `.search-empty-title`, `.search-result-title` и `.search-result-pali`.
+    3. [src/pages/canon/[slug].astro](src/pages/canon/[slug].astro) & [src/components/ThemeSwitcher.astro](src/components/ThemeSwitcher.astro): скрыты вертикальные разделители `.toolbar-sep` ниже `52rem` (все 4 группы тулбара выровнены строго по `x=25px`) и уменьшен padding компактного переключателя тем ниже `24rem` (`226.23px` внутри `273px`).
+    4. [src/styles/reset.css](src/styles/reset.css): убран дублирующий нативный `::-webkit-search-cancel-button` рядом с нашими доступными кнопками очистки.
+  - Внедрена полная SEO/GEO-обвязка (`seo-geo-pro`):
+    - [src/lib/seo.ts](src/lib/seo.ts) и [src/layouts/BaseLayout.astro](src/layouts/BaseLayout.astro): `canonical`, OpenGraph (`og:title/description/url/image/type/locale/site_name`), Twitter Cards и типизированный JSON-LD (`WebSite`, `Book`, `Article`, `BreadcrumbList`, `FAQPage`) на всех 11 страницах (с дедупликацией canonical `/start` для `/articles/s-chego-nachat`).
+    - [public/og-cover.png](public/og-cover.png): сгенерирована книжная OG-обложка `1200×630` (`51 КБ`) через `sharp` с гравюрой дерева Бодхи.
+    - [src/pages/sitemap.xml.ts](src/pages/sitemap.xml.ts) (`10` канонических URL), [src/pages/robots.txt.ts](src/pages/robots.txt.ts) (`Yandex` + AI-краулеры + `Sitemap`), [src/pages/llms.txt.ts](src/pages/llms.txt.ts) (GEO-индекс библиотеки `4 163` символа).
+    - [vercel.json](vercel.json) и [public/.htaccess](public/.htaccess): полная карта `16` постоянных 301-редиректов всех legacy `.htm` маршрутов прототипа (индексы, 5 Никай, 5 сутт, 3 статьи).
+- **Verification run:**
+  - Детерминированный аудит `dist/`: `11/11` HTML-страниц содержат ровно `1` `<h1>`, `canonical`, OG/Twitter-теги и валидный JSON-LD; `dist/sitemap.xml` (`10` URL), `dist/robots.txt` (`Sitemap` + AI-боты), `dist/llms.txt` (`4 163` симв.), `dist/.htaccess` (`16` правил 301) и `vercel.json` (`16` редиректов 301) прошли валидацию.
+  - `impeccable detect --json` -> `[]` (`0` замечаний).
+  - Повторная браузерная проверка на `320×667` (`http://127.0.0.1:4321`): все 5 фиксов `break-ui` подтверждены **PASS** (`0px` горизонтального скролла на шапке и страницах, поле поиска `132–176px`, ровная панель чтения `x=25px`, один крестик очистки в `/canon`).
+  - `powershell -ExecutionPolicy Bypass -File .\init.ps1`: exit code `0` (`pnpm astro check`: `28 files: 0 errors, 0 warnings, 0 hints`; `pnpm build`: `11 page(s) built` + `sitemap.xml`/`robots.txt`/`llms.txt`; `10/12 passing`).
+- **Evidence recorded:** в `feature_list.json` фича `F-09` переведена в `"passing"` с зафиксированным `evidence`.
+- **Commits:** `feat(F-09): fix 320px break-ui edge cases and add OpenGraph, JSON-LD, sitemap, robots, llms.txt, and 301 maps` (ветка `main`).
+- **Known risks:** В следующей фиче `F-10` необходимо пройти полную сквозную приёмку всех 4 шаблонов на `1440 / 768 / 390px` во всех 3 темах (День/Сепия/Ночь), аудит `a11y`/`LCP` и заполнить `docs/harness/evaluator-rubric.md` с вердиктом `Accept`.
+- **Next best action:** В следующей сессии запустить `.\init.ps1`, перевести `F-10` в `"in_progress"`, выполнить сквозную приёмку (`impeccable critique/audit/polish` + `browser` скриншоты на `1440`/`768`/`390px` × 3 темы + `a11y-debugging` + `debug-optimize-lcp`) и заполнить итоговую оценку в `docs/harness/evaluator-rubric.md`.

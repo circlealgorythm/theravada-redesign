@@ -85,6 +85,12 @@
     caret-color: var(--color-accent);
   }
 
+  /* Custom accessible clear buttons replace browser-native search cancel icons */
+  input[type='search']::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
   /* Prevent iOS Safari auto-zoom on touch inputs without disabling pinch zoom */
   @media (pointer: coarse) {
     input,

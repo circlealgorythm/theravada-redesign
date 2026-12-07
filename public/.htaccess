@@ -1,0 +1,38 @@
+# Theravada.ru — Apache UTF-8 & Legacy .htm -> Clean URL 301 Redirects
+# Ready for drop-in deployment of dist/ on Apache hosting.
+
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Clean URLs for static Astro directory routes
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^(.*)$ $1/index.html [L]
+
+  # Legacy .htm -> new canonical routes (301 Permanent Redirect)
+  RewriteRule ^index\.htm$ / [R=301,L,NC]
+  RewriteRule ^Teaching/canon\.htm$ /canon [R=301,L,NC]
+  RewriteRule ^Teaching/Canon/Suttanta/all-suttas-list\.htm$ /canon [R=301,L,NC]
+
+  # Five Nikayas
+  RewriteRule ^Teaching/Canon/Suttanta/digha\.htm$ /canon?nikaya=dn [R=301,L,NC,QSA]
+  RewriteRule ^Teaching/Canon/Suttanta/majjhima\.htm$ /canon?nikaya=mn [R=301,L,NC,QSA]
+  RewriteRule ^Teaching/Canon/Suttanta/samyutta\.htm$ /canon?nikaya=sn [R=301,L,NC,QSA]
+  RewriteRule ^Teaching/Canon/Suttanta/anguttara\.htm$ /canon?nikaya=an [R=301,L,NC,QSA]
+  RewriteRule ^Teaching/Canon/Suttanta/khuddaka\.htm$ /canon?nikaya=kn [R=301,L,NC,QSA]
+
+  # Suttas (prototype mapping — extend via migration script for the full archive)
+  RewriteRule ^Teaching/Canon/Suttanta/Texts/dn31-sigalavada-sutta-sirkin\.htm$ /canon/dn-31-sigalavada [R=301,L,NC]
+  RewriteRule ^Teaching/Canon/Suttanta/Texts/mn61-ambalatthika-rahulovada-sutta-sv\.htm$ /canon/mn-61-ambalatthika-rahulovada [R=301,L,NC]
+  RewriteRule ^Teaching/Canon/Suttanta/Texts/sn56_11-dhammacakka-pavatana-sutta-sv\.htm$ /canon/sn-56-11-dhammacakkappavattana [R=301,L,NC]
+  RewriteRule ^Teaching/Canon/Suttanta/Texts/an3_65-kalama-sutta-sv\.htm$ /canon/an-3-65-kalama [R=301,L,NC]
+  RewriteRule ^Teaching/Canon/Suttanta/Texts/snp1_8-metta-sutta-sv\.htm$ /canon/snp-1-8-metta [R=301,L,NC]
+
+  # Introductory articles & FAQ
+  RewriteRule ^Life/Vopros/buddhism_s_chego_nachat\.htm$ /start [R=301,L,NC]
+  RewriteRule ^Life/Vopros/o_buddhisme_theravadi\.htm$ /articles/o-buddizme-theravady [R=301,L,NC]
+  RewriteRule ^Life/vopros\.htm$ /articles/voprosy-i-otvety [R=301,L,NC]
+</IfModule>

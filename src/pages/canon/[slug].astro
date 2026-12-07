@@ -2,6 +2,7 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ThemeSwitcher from '../../components/ThemeSwitcher.astro';
+import { buildBreadcrumbSchema, buildSuttaSchema, type BreadcrumbItem } from '../../lib/seo';
 import { withBase } from '../../lib/urls';
 
 export async function getStaticPaths() {
@@ -58,9 +59,44 @@ function formatFootnoteCount(count: number): string {
 }
 
 const pageTitle = `${entry.data.code} · ${entry.data.title} — Тхеравада.ру`;
+
+const suttaBreadcrumbs: BreadcrumbItem[] = [
+  { name: 'Главная', path: '/' },
+  { name: 'Палийский канон', path: '/canon' },
+  ...(nikaya
+    ? [{ name: nikaya.name, path: `/canon?nikaya=${encodeURIComponent(nikaya.id)}` }]
+    : []),
+  { name: entry.data.code, path: `/canon/${entry.id}` },
+];
+
+const suttaJsonLd = [
+  buildSuttaSchema(
+    {
+      slug: entry.id,
+      code: entry.data.code,
+      title: entry.data.title,
+      paliTitle: entry.data.paliTitle,
+      subtitle: entry.data.subtitle,
+      translator: entry.data.translator,
+      sourceEdition: entry.data.sourceEdition,
+      nikayaName: nikaya?.name ?? entry.data.nikaya.toUpperCase(),
+      nikayaId: entry.data.nikaya,
+      themes: entry.data.themes,
+      originalUrl: entry.data.originalUrl,
+    },
+    Astro.site,
+  ),
+  buildBreadcrumbSchema(suttaBreadcrumbs, Astro.site),
+];
 ---
 
-<BaseLayout title={pageTitle} description={entry.data.subtitle}>
+<BaseLayout
+  title={pageTitle}
+  description={entry.data.subtitle}
+  ogType="article"
+  canonicalPath={`/canon/${entry.id}`}
+  jsonLd={suttaJsonLd}
+>
   <main id="main-content" class="reader-main">
     <article class="sutta-article" aria-labelledby="sutta-title">
       <nav class="breadcrumbs" aria-label="Навигация по разделам">
@@ -692,6 +728,7 @@ const pageTitle = `${entry.data.code} · ${entry.data.title} — Тхерава�
     .toolbar-theme-wrap {
       display: inline-flex;
       align-items: center;
+      max-inline-size: 100%;
     }
 
     .toolbar-sep {
@@ -704,9 +741,13 @@ const pageTitle = `${entry.data.code} · ${entry.data.title} — Тхерава�
 
     @media (max-width: 52rem) {
       .toolbar-sep {
-        opacity: 0;
-        inline-size: 0;
-        border: 0;
+        display: none;
+      }
+    }
+
+    @media (max-width: 26rem) {
+      .reader-toolbar {
+        padding: var(--space-xs);
       }
     }
 

@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import bodhiBranch from '../assets/illustrations/bodhi-branch.webp';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { buildCanonBookSchema, buildWebsiteSchema } from '../lib/seo';
 import { withBase } from '../lib/urls';
 
 const [rawSuttas, rawArticles, rawNikayas, rawUpdates, rawBlessings] = await Promise.all([
@@ -65,11 +66,25 @@ function formatRussianDate(isoDate: string): string {
 function getArticleHref(id: string): string {
   return id === 's-chego-nachat' ? withBase('/start') : withBase(`/articles/${id}`);
 }
+
+const homeDescription =
+  'Русскоязычная библиотека буддизма Тхеравады: переводы Палийского канона (Сутта-Питака), руководство «С чего начать», новости архива и благословения Учителей.';
+
+const homeJsonLd = [
+  buildWebsiteSchema(Astro.site, homeDescription),
+  buildCanonBookSchema(
+    Astro.site,
+    nikayas.map((n) => ({ id: n.data.id, name: n.data.name, paliName: n.data.paliName })),
+  ),
+];
 ---
 
 <BaseLayout
   title="Тхеравада.ру — Учение Будды и библиотека Палийского канона"
-  description="Русскоязычная библиотека буддизма Тхеравады: переводы Палийского канона (Сутта-Питака), руководство «С чего начать», новости архива и благословения Учителей."
+  description={homeDescription}
+  ogType="website"
+  canonicalPath="/"
+  jsonLd={homeJsonLd}
 >
   <main id="main-content" class="home-page">
     <section class="home-hero" aria-labelledby="home-hero-title">

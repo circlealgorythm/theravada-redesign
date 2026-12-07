@@ -2,6 +2,12 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleView from '../components/ArticleView.astro';
+import {
+  buildArticleSchema,
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  type JsonLdObject,
+} from '../lib/seo';
 
 const [articles, suttas] = await Promise.all([
   getCollection('articles'),
@@ -21,11 +27,36 @@ const relatedSuttas = startArticle.data.relatedSuttas
 const otherArticles = articles
   .filter((item) => item.id !== startArticle.id)
   .sort((a, b) => a.data.order - b.data.order);
+
+const startJsonLd: JsonLdObject[] = [
+  buildArticleSchema(
+    {
+      canonicalPath: '/start',
+      title: startArticle.data.title,
+      subtitle: startArticle.data.subtitle,
+      summary: startArticle.data.summary,
+      category: startArticle.data.category,
+      originalUrl: startArticle.data.originalUrl,
+    },
+    Astro.site,
+  ),
+  buildBreadcrumbSchema(
+    [
+      { name: 'Главная', path: '/' },
+      { name: 'С чего начать', path: '/start' },
+    ],
+    Astro.site,
+  ),
+  ...(startArticle.data.faqItems.length > 0 ? [buildFaqSchema(startArticle.data.faqItems)] : []),
+];
 ---
 
 <BaseLayout
   title="С чего начать изучение буддизма Тхеравады — Тхеравада.ру"
   description={startArticle.data.summary}
+  ogType="article"
+  canonicalPath="/start"
+  jsonLd={startJsonLd}
 >
   <ArticleView
     entry={startArticle}

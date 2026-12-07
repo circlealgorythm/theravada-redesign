@@ -4,5 +4,87 @@
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm build",
   "outputDirectory": "dist",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/index.htm",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/Teaching/canon.htm",
+      "destination": "/canon",
+      "statusCode": 301
+    },
+    {
+      "source": "/Teaching/Canon/Suttanta/all-suttas-list.htm",
+      "destination": "/canon",
+      "statusCode": 301
+    },
+    {
+      "source": "/Teaching/Canon/Suttanta/digha.htm",
+      "destination": "/canon?nikaya=dn",
+      "statusCode": 301
+    },
+    {
+      "source": "/Teaching/Canon/Suttanta/majjhima.htm",
+      "destination": "/canon?nikaya=mn",
+      "statusCode": 301
+    },
+    {
+      "source": "/Teaching/Canon/Suttanta/samyutta.htm",
+      "destination": "/canon?nikaya=sn",
+      "statusCode": 301
+    },
+    {
+      "source": "/Teaching/Canon/Suttanta/anguttara.htm",
+      "destination": "/canon?nikaya=an",
+      "statusCode": 301
+    },
+    {
+      "source": "/Teaching/Canon/Suttanta/khuddaka.htm",
+      "destination": "/canon?nikaya=kn",
+      "statusCode": 301
+    },
+    {
+      "source": "/Teaching/Canon/Suttanta/Texts/dn31-sigalavada-sutta-sirkin.htm",
+      "destination": "/canon/dn-31-sigalavada",
+      "statusCode": 301
+    },
+    {
+      "source": "/Teaching/Canon/Suttanta/Texts/mn61-ambalatthika-rahulovada-sutta-sv.htm",
+      "destination": "/canon/mn-61-ambalatthika-rahulovada",
+      "statusCode": 301
+    },
+    {
+      "source": "/Teaching/Canon/Suttanta/Texts/sn56_11-dhammacakka-pavatana-sutta-sv.htm",
+      "destination": "/canon/sn-56-11-dhammacakkappavattana",
+      "statusCode": 301
+    },
+    {
+      "source": "/Teaching/Canon/Suttanta/Texts/an3_65-kalama-sutta-sv.htm",
+      "destination": "/canon/an-3-65-kalama",
+      "statusCode": 301
+    },
+    {
+      "source": "/Teaching/Canon/Suttanta/Texts/snp1_8-metta-sutta-sv.htm",
+      "destination": "/canon/snp-1-8-metta",
+      "statusCode": 301
+    },
+    {
+      "source": "/Life/Vopros/buddhism_s_chego_nachat.htm",
+      "destination": "/start",
+      "statusCode": 301
+    },
+    {
+      "source": "/Life/Vopros/o_buddhisme_theravadi.htm",
+      "destination": "/articles/o-buddizme-theravady",
+      "statusCode": 301
+    },
+    {
+      "source": "/Life/vopros.htm",
+      "destination": "/articles/voprosy-i-otvety",
+      "statusCode": 301
+    }
+  ]
 }

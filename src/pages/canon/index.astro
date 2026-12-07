@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import dhammacakkaOrnament from '../../assets/illustrations/dhammacakka-ornament.webp';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema, buildCanonBookSchema } from '../../lib/seo';
 import { normalizeSearchString } from '../../lib/search-index';
 import { withBase } from '../../lib/urls';
 
@@ -52,11 +53,27 @@ function formatFootnotesCount(count: number): string {
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} сноски`;
   return `${count} сносок`;
 }
+const canonJsonLd = [
+  buildCanonBookSchema(
+    Astro.site,
+    nikayas.map((n) => ({ id: n.data.id, name: n.data.name, paliName: n.data.paliName })),
+  ),
+  buildBreadcrumbSchema(
+    [
+      { name: 'Главная', path: '/' },
+      { name: 'Палийский канон', path: '/canon' },
+    ],
+    Astro.site,
+  ),
+];
 ---
 
 <BaseLayout
   title="Палийский канон — Каталог сутт | Тхеравада.ру"
   description="Каталог Сутта-Питаки Палийского канона на русском языке: 5 Никай (ДН, МН, СН, АН, КН), тематический рубрикатор, палийские названия и время чтения."
+  ogType="book"
+  canonicalPath="/canon"
+  jsonLd={canonJsonLd}
 >
   <main id="main-content" class="canon-page" data-canon-catalog>
     <header class="canon-header">

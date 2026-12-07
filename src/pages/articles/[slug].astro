@@ -2,6 +2,12 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleView from '../../components/ArticleView.astro';
+import {
+  buildArticleSchema,
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  type JsonLdObject,
+} from '../../lib/seo';
 
 export async function getStaticPaths() {
   const [articles, suttas] = await Promise.all([
@@ -36,16 +42,49 @@ interface Props {
 }
 
 const { entry, relatedSuttas, otherArticles } = Astro.props;
+const isStartEntry = entry.id === 's-chego-nachat';
+const canonicalPath = isStartEntry ? '/start' : `/articles/${entry.id}`;
+
+const articleJsonLd: JsonLdObject[] = [
+  buildArticleSchema(
+    {
+      canonicalPath,
+      title: entry.data.title,
+      subtitle: entry.data.subtitle,
+      summary: entry.data.summary,
+      category: entry.data.category,
+      originalUrl: entry.data.originalUrl,
+    },
+    Astro.site,
+  ),
+  buildBreadcrumbSchema(
+    isStartEntry
+      ? [
+          { name: 'Главная', path: '/' },
+          { name: 'С чего начать', path: '/start' },
+        ]
+      : [
+          { name: 'Главная', path: '/' },
+          { name: 'С чего начать', path: '/start' },
+          { name: entry.data.title, path: canonicalPath },
+        ],
+    Astro.site,
+  ),
+  ...(entry.data.faqItems.length > 0 ? [buildFaqSchema(entry.data.faqItems)] : []),
+];
 ---
 
 <BaseLayout
   title={`${entry.data.title} — Тхеравада.ру`}
   description={entry.data.summary}
+  ogType="article"
+  canonicalPath={canonicalPath}
+  jsonLd={articleJsonLd}
 >
   <ArticleView
     entry={entry}
     relatedSuttas={relatedSuttas}
     otherArticles={otherArticles}
-    isStartPage={entry.id === 's-chego-nachat'}
+    isStartPage={isStartEntry}
   />
 </BaseLayout>

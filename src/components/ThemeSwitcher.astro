@@ -145,6 +145,13 @@ const {
       padding-inline: var(--space-sm);
     }
 
+    @media (max-width: 24rem) {
+      .theme-control--compact .theme-btn {
+        padding-inline: var(--space-xs);
+        gap: var(--space-2xs);
+      }
+    }
+
     @media (pointer: coarse) {
       .theme-control--compact .theme-btn {
         min-block-size: 2.75rem;

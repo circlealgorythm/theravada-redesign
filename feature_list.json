@@ -159,13 +159,13 @@
       "title": "Стресс-тест break-ui, мобильная доводка и SEO/GEO-обвязка",
       "user_visible_behavior": "Интерфейс выдерживает длинные палийские заголовки, 20+ сносок, пустой поиск и ширину 320-390px; страницы отдают OpenGraph, JSON-LD (Article/Book/BreadcrumbList), sitemap.xml, robots.txt и карту 301-редиректов legacy .htm.",
       "skills": ["break-ui", "emil-design-eng", "mobile-native", "seo-geo-pro"],
-      "status": "not_started",
+      "status": "passing",
       "verification": [
         "Прогнать чек-лист break-ui на каталоге, читалке и поиске и зафиксировать устранённые граничные случаи",
         "Проверить валидность JSON-LD, meta-тегов, sitemap.xml и robots.txt в dist/",
         "Выполнить pnpm astro check && pnpm build"
       ],
-      "evidence": "",
+      "evidence": "Executed adversarial break-ui stress test at 320×667 across all 4 templates (/, /canon, /canon/mn-61-ambalatthika-rahulovada at 130% font scale, /canon/snp-1-8-metta with 27 footnotes, /canon/dn-31-sigalavada with 0 footnotes & 15 TOC sections, /start, search dialog & mobile drawer) and fixed every edge case found: (1) Header.astro — icon-only 44×44 menu button below 24rem eliminating +33px document-wide overflow on 320px (menu right edge now 294.73px <= 305px, 0 horizontal scrollbar) + flex-shrink: 0 and comfortable vertical padding on .drawer-search-trigger; (2) SearchDialog.astro — icon-only clear & close buttons below 34rem expanding 320px search input from 14.84px to 132-176px, plus overflow-wrap: anywhere on .search-empty-title/.search-result-title/.search-result-pali; (3) canon/[slug].astro & ThemeSwitcher.astro — display: none on wrapped toolbar separators below 52rem (all 4 toolbar groups align at x=25px) and tighter compact padding below 24rem (theme-switcher 226.23px inside 273px toolbar); (4) reset.css — removed duplicate native webkit search cancel icon next to custom clear buttons. Implemented full SEO/GEO stack (seo-geo-pro): src/lib/seo.ts, BaseLayout.astro (canonical, OpenGraph, Twitter Card, JSON-LD), public/og-cover.png (1200×630, 51KB via sharp), dynamic src/pages/sitemap.xml.ts (10 canonical URLs), src/pages/robots.txt.ts (Yandex + AI crawlers + Sitemap), src/pages/llms.txt.ts (4,163 chars GEO library index), and 16 legacy .htm -> clean URL 301 redirects in both vercel.json and public/.htaccess (copied to dist/.htaccess). Automated dist/ validation confirmed 11/11 HTML pages have exactly 1 <h1>, canonical, OG/Twitter tags, and valid JSON-LD (WebSite/Book/Article/BreadcrumbList/FAQPage); impeccable detect --json returned []; browser re-verification at 320×667 confirmed all 5 fixes PASS; pnpm astro check (28 files: 0 errors/warnings/hints), pnpm build (11 HTML + sitemap.xml + robots.txt + llms.txt), and init.ps1 exited 0.",
       "notes": "Карта редиректов пригодится и для Vercel (vercel.json), и для Apache (.htaccess) у владельцев."
     },
     {

@@ -351,8 +351,22 @@ const drawerExtraLinks = [
     }
 
     .header-menu-label {
+      display: none;
       font-size: var(--text-label);
       font-weight: 600;
+    }
+
+    @media (min-width: 24rem) {
+      .header-menu-label {
+        display: inline;
+      }
+    }
+
+    @media (max-width: 23.99rem) {
+      .header-search-btn,
+      .header-menu-btn {
+        padding-inline: 0;
+      }
     }
 
     .header-theme-desktop {
@@ -526,15 +540,17 @@ const drawerExtraLinks = [
       display: flex;
       align-items: center;
       gap: var(--space-sm);
+      flex-shrink: 0;
       inline-size: 100%;
       min-block-size: 2.75rem;
-      padding: var(--space-xs) var(--space-md);
+      padding: var(--space-sm) var(--space-md);
       border: 1px solid var(--color-border-strong);
       border-radius: var(--radius-sm);
       background-color: var(--color-surface-elevated);
       color: var(--color-ink-secondary);
       font-family: var(--font-ui);
       font-size: var(--text-ui);
+      line-height: 1.35;
       text-align: start;
       transition: transform var(--duration-press) var(--ease-out);
     }
