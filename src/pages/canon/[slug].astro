@@ -1,0 +1,1291 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ThemeSwitcher from '../../components/ThemeSwitcher.astro';
+import { withBase } from '../../lib/urls';
+
+export async function getStaticPaths() {
+  const [suttas, nikayas] = await Promise.all([
+    getCollection('suttas'),
+    getCollection('nikayas'),
+  ]);
+
+  const nikayaOrder = new Map(nikayas.map((item) => [item.data.id, item.data.order]));
+  const nikayaMap = new Map(nikayas.map((item) => [item.data.id, item.data]));
+
+  const sortedSuttas = [...suttas].sort((a, b) => {
+    const orderDiff = (nikayaOrder.get(a.data.nikaya) ?? 99) - (nikayaOrder.get(b.data.nikaya) ?? 99);
+    if (orderDiff !== 0) return orderDiff;
+    return a.data.code.localeCompare(b.data.code, 'ru');
+  });
+
+  return sortedSuttas.map((entry, index) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      nikaya: nikayaMap.get(entry.data.nikaya),
+      prevSutta: index > 0 ? sortedSuttas[index - 1] : null,
+      nextSutta: index < sortedSuttas.length - 1 ? sortedSuttas[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'suttas'>;
+  nikaya: CollectionEntry<'nikayas'>['data'] | undefined;
+  prevSutta: CollectionEntry<'suttas'> | null;
+  nextSutta: CollectionEntry<'suttas'> | null;
+}
+
+const { entry, nikaya, prevSutta, nextSutta } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const tocHeadings = headings.filter((heading) => heading.depth >= 2 && heading.depth <= 3);
+const hasToc = tocHeadings.length > 0;
+const footnotes = entry.data.footnotes;
+const hasFootnotes = footnotes.length > 0;
+const isVerseSutta = entry.id === 'snp-1-8-metta';
+
+const footnotesJson = JSON.stringify(footnotes).replace(/</g, '\\u003c');
+
+function formatFootnoteCount(count: number): string {
+  const mod100 = count % 100;
+  const mod10 = count % 10;
+  if (mod100 >= 11 && mod100 <= 14) return `${count} примечаний`;
+  if (mod10 === 1) return `${count} примечание`;
+  if (mod10 >= 2 && mod10 <= 4) return `${count} примечания`;
+  return `${count} примечаний`;
+}
+
+const pageTitle = `${entry.data.code} · ${entry.data.title} — Тхеравада.ру`;
+---
+
+<BaseLayout title={pageTitle} description={entry.data.subtitle}>
+  <main id="main-content" class="reader-main">
+    <article class="sutta-article" aria-labelledby="sutta-title">
+      <nav class="breadcrumbs" aria-label="Навигация по разделам">
+        <ol class="breadcrumbs-list" role="list">
+          <li>
+            <a class="breadcrumbs-link" href={withBase('/')}>Главная</a>
+          </li>
+          <li aria-hidden="true" class="breadcrumbs-sep">/</li>
+          <li>
+            <a class="breadcrumbs-link" href={withBase('/canon')}>Палийский канон</a>
+          </li>
+          {
+            nikaya && (
+              <>
+                <li aria-hidden="true" class="breadcrumbs-sep">/</li>
+                <li>
+                  <a
+                    class="breadcrumbs-link"
+                    href={withBase(`/canon?nikaya=${encodeURIComponent(nikaya.id)}`)}
+                  >
+                    {nikaya.name}
+                  </a>
+                </li>
+              </>
+            )
+          }
+          <li aria-hidden="true" class="breadcrumbs-sep">/</li>
+          <li class="breadcrumbs-current" aria-current="page">{entry.data.code}</li>
+        </ol>
+      </nav>
+
+      <header class="sutta-header">
+        <div class="sutta-meta-top">
+          <span class="sutta-code tabular-nums">{entry.data.code}</span>
+          {
+            nikaya && (
+              <a
+                class="sutta-nikaya-link"
+                href={withBase(`/canon?nikaya=${encodeURIComponent(nikaya.id)}`)}
+              >
+                {nikaya.name}
+              </a>
+            )
+          }
+          <span class="sutta-meta-dot" aria-hidden="true">·</span>
+          <span class="sutta-meta-item tabular-nums">{entry.data.readingMinutes} мин чтения</span>
+          {
+            hasFootnotes && (
+              <>
+                <span class="sutta-meta-dot" aria-hidden="true">·</span>
+                <a class="sutta-meta-anchor tabular-nums" href="#footnotes">
+                  {formatFootnoteCount(footnotes.length)}
+                </a>
+              </>
+            )
+          }
+        </div>
+
+        <h1 id="sutta-title" class="sutta-title">{entry.data.title}</h1>
+        <p class="sutta-pali" lang="pi">{entry.data.paliTitle}</p>
+        <p class="sutta-subtitle">{entry.data.subtitle}</p>
+
+        <dl class="sutta-colophon">
+          <div class="sutta-colophon-item">
+            <dt class="sutta-colophon-term">Перевод</dt>
+            <dd class="sutta-colophon-val">{entry.data.translator}</dd>
+          </div>
+          <div class="sutta-colophon-item">
+            <dt class="sutta-colophon-term">Источник</dt>
+            <dd class="sutta-colophon-val">{entry.data.sourceEdition}</dd>
+          </div>
+          {
+            entry.data.revisionDate && (
+              <div class="sutta-colophon-item">
+                <dt class="sutta-colophon-term">Редакция</dt>
+                <dd class="sutta-colophon-val tabular-nums">{entry.data.revisionDate}</dd>
+              </div>
+            )
+          }
+          <div class="sutta-colophon-item sutta-colophon-item--source">
+            <dt class="sutta-colophon-term">Оригинал</dt>
+            <dd class="sutta-colophon-val">
+              <a
+                class="sutta-origin-link"
+                href={entry.data.originalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>theravada.ru</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <span class="sutta-print-url">{entry.data.originalUrl}</span>
+            </dd>
+          </div>
+        </dl>
+
+        <ul class="sutta-themes" role="list" aria-label="Темы сутты">
+          {
+            entry.data.themes.map((theme) => (
+              <li>
+                <a
+                  class="sutta-theme-link"
+                  href={withBase(`/canon?theme=${encodeURIComponent(theme)}`)}
+                >
+                  {theme}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </header>
+
+      <section class="reader-bar-section" aria-label="Настройки чтения">
+        <div
+          class="reader-toolbar"
+          role="toolbar"
+          focusgroup="toolbar wrap"
+          aria-label="Настройки чтения сутты"
+          aria-controls="sutta-text"
+          data-reader-toolbar
+        >
+          <div class="toolbar-group" role="group" aria-label="Размер шрифта">
+            <button
+              type="button"
+              class="toolbar-btn toolbar-btn--icon"
+              data-reader-font="decrease"
+              aria-label="Уменьшить шрифт"
+              title="Уменьшить шрифт"
+            >
+              A−
+            </button>
+            <button
+              type="button"
+              class="toolbar-btn toolbar-btn--value tabular-nums"
+              data-reader-font="reset"
+              aria-label="Сбросить размер шрифта к 100%"
+              title="Сбросить к 100%"
+            >
+              <span data-reader-scale-value>100%</span>
+            </button>
+            <button
+              type="button"
+              class="toolbar-btn toolbar-btn--icon"
+              data-reader-font="increase"
+              aria-label="Увеличить шрифт"
+              title="Увеличить шрифт"
+            >
+              A+
+            </button>
+          </div>
+
+          <span class="toolbar-sep" role="separator" aria-orientation="vertical"></span>
+
+          <div class="toolbar-group" role="group" aria-label="Межстрочный интервал">
+            <button
+              type="button"
+              class="toolbar-btn"
+              data-reader-spacing="standard"
+              aria-pressed="true"
+              title="Стандартный межстрочный интервал"
+            >
+              Обычный
+            </button>
+            <button
+              type="button"
+              class="toolbar-btn"
+              data-reader-spacing="relaxed"
+              aria-pressed="false"
+              title="Увеличенный межстрочный интервал"
+            >
+              Просторный
+            </button>
+          </div>
+
+          <span class="toolbar-sep" role="separator" aria-orientation="vertical"></span>
+
+          <div class="toolbar-theme-wrap">
+            <ThemeSwitcher variant="compact" label="Режим освещения для чтения" />
+          </div>
+
+          <span class="toolbar-sep toolbar-sep--print" role="separator" aria-orientation="vertical"></span>
+
+          <div class="toolbar-group toolbar-group--print" role="group" aria-label="Действия со страницей">
+            <button
+              type="button"
+              class="toolbar-btn toolbar-btn--print"
+              data-reader-print
+              aria-label="Распечатать сутту"
+              title="Версия для печати"
+            >
+              <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true">
+                <path
+                  d="M4.5 6V2.75h9V6M4.5 12.75H3A1.25 1.25 0 0 1 1.75 11.5v-3A1.25 1.25 0 0 1 3 7.25h12A1.25 1.25 0 0 1 16.25 8.5v3a1.25 1.25 0 0 1-1.25 1.25h-1.5M4.5 10.25h9v5h-9z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>Печать</span>
+            </button>
+          </div>
+        </div>
+        <p class="sr-only" role="status" data-reader-status></p>
+      </section>
+
+      {
+        hasToc && (
+          <details class="toc-mobile">
+            <summary class="toc-mobile-summary">
+              <span>Оглавление сутты</span>
+              <span class="toc-mobile-count tabular-nums">{tocHeadings.length}</span>
+            </summary>
+            <nav class="toc-mobile-nav" aria-label="Оглавление сутты">
+              <ol class="toc-list" role="list">
+                {tocHeadings.map((heading) => (
+                  <li class:list={['toc-item', heading.depth === 3 && 'toc-item--nested']}>
+                    <a class="toc-link" href={`#${heading.slug}`} data-toc-link={heading.slug}>
+                      {heading.text}
+                    </a>
+                  </li>
+                ))}
+                {hasFootnotes && (
+                  <li class="toc-item toc-item--meta">
+                    <a class="toc-link" href="#footnotes" data-toc-link="footnotes">
+                      Примечания ({footnotes.length})
+                    </a>
+                  </li>
+                )}
+              </ol>
+            </nav>
+          </details>
+        )
+      }
+
+      <div class:list={['reader-grid', hasToc ? 'reader-grid--with-toc' : 'reader-grid--single']}>
+        <div class="reader-column">
+          <div
+            id="sutta-text"
+            class:list={['sutta-body', 'prose', { 'sutta-body--verses': isVerseSutta }]}
+            data-sutta-body
+          >
+            <Content />
+          </div>
+
+          {
+            hasFootnotes && (
+              <section
+                id="footnotes"
+                class="footnotes-section"
+                aria-labelledby="footnotes-heading"
+              >
+                <div class="footnotes-header">
+                  <h2 id="footnotes-heading" class="footnotes-heading">
+                    Примечания
+                  </h2>
+                  <span class="footnotes-count text-label tabular-nums">
+                    {formatFootnoteCount(footnotes.length)}
+                  </span>
+                </div>
+                <ol class="footnotes-list" role="list">
+                  {footnotes.map((note) => (
+                    <li id={`fn-${note.id}`} class="footnote-item">
+                      <span class="footnote-num tabular-nums" aria-hidden="true">
+                        {note.id}.
+                      </span>
+                      <div class="footnote-content">
+                        <p class="footnote-text">{note.text}</p>
+                        <a
+                          class="footnote-back"
+                          href={`#fnref-${note.id}`}
+                          data-fn-back={note.id}
+                          aria-label={`Вернуться к примечанию ${note.id} в тексте`}
+                        >
+                          ↩ К тексту
+                        </a>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )
+          }
+
+          <nav class="sutta-pager" aria-label="Переход между суттами">
+            <div class="sutta-pager-grid">
+              {
+                prevSutta ? (
+                  <a class="pager-card pager-card--prev" href={withBase(`/canon/${prevSutta.id}`)}>
+                    <span class="pager-dir text-label">← Предыдущая сутта</span>
+                    <span class="pager-code tabular-nums">{prevSutta.data.code}</span>
+                    <span class="pager-title">{prevSutta.data.title}</span>
+                  </a>
+                ) : (
+                  <div class="pager-placeholder" aria-hidden="true" />
+                )
+              }
+
+              {
+                nextSutta ? (
+                  <a class="pager-card pager-card--next" href={withBase(`/canon/${nextSutta.id}`)}>
+                    <span class="pager-dir text-label">Следующая сутта →</span>
+                    <span class="pager-code tabular-nums">{nextSutta.data.code}</span>
+                    <span class="pager-title">{nextSutta.data.title}</span>
+                  </a>
+                ) : (
+                  <div class="pager-placeholder" aria-hidden="true" />
+                )
+              }
+            </div>
+
+            <div class="sutta-pager-footer">
+              <a
+                class="pager-catalog-link"
+                href={withBase(nikaya ? `/canon?nikaya=${encodeURIComponent(nikaya.id)}` : '/canon')}
+              >
+                ← Вернуться в каталог Палийского канона
+              </a>
+              <a
+                class="pager-origin-link text-label"
+                href={entry.data.originalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Открыть оригинал на theravada.ru ↗
+              </a>
+            </div>
+          </nav>
+        </div>
+
+        {
+          hasToc && (
+            <aside class="toc-desktop" aria-label="Оглавление сутты">
+              <div class="toc-desktop-inner">
+                <p class="toc-desktop-title text-label">Содержание сутты</p>
+                <ol class="toc-list" role="list">
+                  {tocHeadings.map((heading) => (
+                    <li class:list={['toc-item', heading.depth === 3 && 'toc-item--nested']}>
+                      <a class="toc-link" href={`#${heading.slug}`} data-toc-link={heading.slug}>
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                  {hasFootnotes && (
+                    <li class="toc-item toc-item--meta">
+                      <a class="toc-link" href="#footnotes" data-toc-link="footnotes">
+                        Примечания ({footnotes.length})
+                      </a>
+                    </li>
+                  )}
+                </ol>
+                <a class="toc-top-link text-label" href="#main-content">
+                  К началу ↑
+                </a>
+              </div>
+            </aside>
+          )
+        }
+      </div>
+    </article>
+
+    {
+      hasFootnotes && (
+        <>
+          <aside
+            id="footnote-popover"
+            class="footnote-popover"
+            popover="auto"
+            aria-labelledby="footnote-popover-title"
+            data-footnote-popover
+          >
+            <div class="footnote-popover-header">
+              <p id="footnote-popover-title" class="footnote-popover-title tabular-nums" data-fn-popover-title>
+                Примечание
+              </p>
+              <button
+                type="button"
+                class="footnote-popover-close"
+                popovertarget="footnote-popover"
+                popovertargetaction="hide"
+                aria-label="Закрыть примечание"
+                data-fn-popover-close
+              >
+                <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true">
+                  <path
+                    d="M4.5 4.5l9 9M13.5 4.5l-9 9"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div class="footnote-popover-body" data-fn-popover-body />
+            <div class="footnote-popover-footer">
+              <a class="footnote-popover-jump" href="#footnotes" data-fn-popover-jump>
+                В списке примечаний ↓
+              </a>
+            </div>
+          </aside>
+          <script id="sutta-footnotes-data" type="application/json" set:html={footnotesJson} />
+        </>
+      )
+    }
+  </main>
+
+  <script>
+    import '../../scripts/reader';
+  </script>
+</BaseLayout>
+
+<style>
+  @layer components {
+    .reader-main {
+      max-inline-size: var(--container-max);
+      margin-inline: auto;
+      padding-block: var(--space-lg) var(--space-2xl);
+      padding-inline: calc(var(--gutter-inline) + var(--safe-left))
+        calc(var(--gutter-inline) + var(--safe-right));
+    }
+
+    /* Breadcrumbs */
+    .breadcrumbs {
+      margin-block-end: var(--space-lg);
+    }
+
+    .breadcrumbs-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2xs) var(--space-xs);
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      color: var(--color-ink-muted);
+    }
+
+    .breadcrumbs-link {
+      color: var(--color-ink-secondary);
+      text-decoration: none;
+      padding-block: var(--space-2xs);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .breadcrumbs-link:hover {
+        color: var(--color-accent);
+        text-decoration: underline;
+      }
+    }
+
+    .breadcrumbs-sep {
+      color: var(--color-border-strong);
+      user-select: none;
+    }
+
+    .breadcrumbs-current {
+      color: var(--color-ink);
+      font-weight: 600;
+    }
+
+    /* Sutta header */
+    .sutta-header {
+      max-inline-size: var(--container-narrow);
+      padding-block-end: var(--space-lg);
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    .sutta-meta-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      margin-block-end: var(--space-sm);
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      color: var(--color-ink-muted);
+    }
+
+    .sutta-code {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--radius-xs);
+      background-color: var(--color-accent-subtle);
+      color: var(--color-accent);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .sutta-nikaya-link,
+    .sutta-meta-anchor {
+      color: var(--color-ink-secondary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .sutta-nikaya-link:hover,
+      .sutta-meta-anchor:hover {
+        color: var(--color-accent);
+        text-decoration: underline;
+      }
+    }
+
+    .sutta-meta-dot {
+      color: var(--color-border-strong);
+    }
+
+    .sutta-title {
+      font-size: var(--text-display);
+      line-height: 1.16;
+      margin-block-end: var(--space-xs);
+    }
+
+    .sutta-pali {
+      font-family: var(--font-serif);
+      font-size: var(--text-title);
+      font-style: italic;
+      color: var(--color-ink-secondary);
+      line-height: 1.35;
+      overflow-wrap: normal;
+      word-break: normal;
+      margin-block-end: var(--space-md);
+    }
+
+    .sutta-subtitle {
+      font-family: var(--font-ui);
+      font-size: var(--text-ui);
+      line-height: 1.6;
+      color: var(--color-ink-secondary);
+      max-inline-size: var(--measure-reading);
+      margin-block-end: var(--space-lg);
+    }
+
+    .sutta-colophon {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+      gap: var(--space-sm) var(--space-lg);
+      padding-block: var(--space-md);
+      border-block-start: 1px solid var(--color-border);
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+    }
+
+    .sutta-colophon-item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+      min-inline-size: 0;
+    }
+
+    .sutta-colophon-term {
+      color: var(--color-ink-muted);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .sutta-colophon-val {
+      color: var(--color-ink);
+      line-height: 1.45;
+      overflow-wrap: break-word;
+    }
+
+    .sutta-origin-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2xs);
+      font-weight: 600;
+    }
+
+    .sutta-print-url {
+      display: none;
+    }
+
+    .sutta-themes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-block-start: var(--space-sm);
+    }
+
+    .sutta-theme-link {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 2rem;
+      padding: var(--space-2xs) var(--space-sm);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-pill);
+      background-color: var(--color-surface);
+      color: var(--color-ink-secondary);
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 600;
+      text-decoration: none;
+      transition:
+        border-color var(--duration-press) var(--ease-out),
+        color var(--duration-press) var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .sutta-theme-link:hover {
+        border-color: var(--color-accent);
+        color: var(--color-accent);
+      }
+    }
+
+    /* Reader settings toolbar */
+    .reader-bar-section {
+      margin-block: var(--space-lg) var(--space-xl);
+    }
+
+    .reader-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs) var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background-color: var(--color-surface);
+    }
+
+    .toolbar-group {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2xs);
+    }
+
+    .toolbar-theme-wrap {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .toolbar-sep {
+      inline-size: 1px;
+      block-size: 1.5rem;
+      border-inline-start: 1px solid var(--color-border-strong);
+      opacity: 0.45;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 52rem) {
+      .toolbar-sep {
+        opacity: 0;
+        inline-size: 0;
+        border: 0;
+      }
+    }
+
+    .toolbar-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2xs);
+      min-inline-size: 2.35rem;
+      min-block-size: 2.35rem;
+      padding: var(--space-2xs) var(--space-sm);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-surface-elevated);
+      color: var(--color-ink-secondary);
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      transition: transform var(--duration-press) var(--ease-out);
+    }
+
+    @media (pointer: coarse) {
+      .toolbar-btn {
+        min-inline-size: 2.75rem;
+        min-block-size: 2.75rem;
+      }
+    }
+
+    .toolbar-btn--icon {
+      font-weight: 700;
+    }
+
+    .toolbar-btn--value {
+      min-inline-size: 3.4rem;
+      color: var(--color-ink);
+    }
+
+    .toolbar-btn[aria-pressed='true'] {
+      border-color: var(--color-accent);
+      background-color: var(--color-accent-subtle);
+      color: var(--color-accent);
+    }
+
+    .toolbar-btn[aria-disabled='true'] {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .toolbar-btn:hover:not([aria-disabled='true']):not([aria-pressed='true']) {
+        border-color: var(--color-border-strong);
+        color: var(--color-ink);
+      }
+    }
+
+    .toolbar-btn:active:not([aria-disabled='true']) {
+      transform: scale(0.97);
+    }
+
+    /* Mobile TOC */
+    .toc-mobile {
+      margin-block-end: var(--space-xl);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background-color: var(--color-surface);
+    }
+
+    .toc-mobile-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-block-size: 2.75rem;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-ui);
+      font-size: var(--text-ui);
+      font-weight: 600;
+      color: var(--color-ink);
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .toc-mobile-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .toc-mobile-summary::after {
+      content: '▾';
+      color: var(--color-ink-muted);
+      transition: transform var(--duration-ui) var(--ease-out);
+    }
+
+    .toc-mobile[open] .toc-mobile-summary::after {
+      transform: rotate(180deg);
+    }
+
+    .toc-mobile-count {
+      margin-inline-start: auto;
+      font-size: var(--text-label);
+      color: var(--color-ink-muted);
+    }
+
+    .toc-mobile-nav {
+      padding: var(--space-xs) var(--space-md) var(--space-md);
+      border-block-start: 1px solid var(--color-border);
+    }
+
+    /* Main reader grid */
+    .reader-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      align-items: start;
+    }
+
+    .reader-column {
+      min-inline-size: 0;
+    }
+
+    .toc-desktop {
+      display: none;
+    }
+
+    @media (min-width: 68rem) {
+      .toc-mobile {
+        display: none;
+      }
+
+      .reader-grid--with-toc {
+        grid-template-columns: minmax(0, var(--container-narrow)) minmax(14rem, 17rem);
+        justify-content: space-between;
+        gap: var(--space-3xl);
+      }
+
+      .toc-desktop {
+        display: block;
+        position: sticky;
+        inset-block-start: 5.5rem;
+      }
+    }
+
+    .toc-desktop-inner {
+      padding-inline-start: var(--space-md);
+      border-inline-start: 1px solid var(--color-border);
+    }
+
+    .toc-desktop-title {
+      margin-block-end: var(--space-sm);
+      color: var(--color-ink-muted);
+    }
+
+    .toc-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+    }
+
+    .toc-item--nested {
+      padding-inline-start: var(--space-sm);
+    }
+
+    .toc-item--meta {
+      margin-block-start: var(--space-xs);
+      padding-block-start: var(--space-xs);
+      border-block-start: 1px solid var(--color-border);
+    }
+
+    .toc-link {
+      display: block;
+      padding-block: var(--space-2xs);
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      line-height: 1.4;
+      color: var(--color-ink-secondary);
+      text-decoration: none;
+      transition: color var(--duration-press) var(--ease-out);
+    }
+
+    .toc-link[aria-current='location'] {
+      color: var(--color-accent);
+      font-weight: 700;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .toc-link:hover {
+        color: var(--color-accent);
+      }
+    }
+
+    .toc-top-link {
+      display: inline-block;
+      margin-block-start: var(--space-md);
+      color: var(--color-ink-muted);
+      text-decoration: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .toc-top-link:hover {
+        color: var(--color-accent);
+      }
+    }
+
+    /* Sutta body typography & interactive footnote markers */
+    .sutta-body {
+      max-inline-size: var(--measure-reading);
+    }
+
+    .sutta-body :global(h2),
+    .sutta-body :global(h3) {
+      scroll-margin-block-start: 5.5rem;
+    }
+
+    /* Verse-only suttas (Snp 1.8 Metta Sutta) keep primary ink contrast on stanzas */
+    .sutta-body--verses :global(blockquote) {
+      color: var(--color-ink);
+      border-inline-start: 2px solid var(--color-border-strong);
+      padding-inline-start: var(--space-lg);
+      margin-block-end: var(--space-lg);
+    }
+
+    .sutta-body :global(sup) {
+      margin-inline: 0.08em;
+    }
+
+    .sutta-body :global(sup a),
+    .sutta-body :global(.fn-ref) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 1.45em;
+      min-block-size: 1.45em;
+      padding: 0.06em 0.34em;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xs);
+      background-color: var(--color-accent-subtle);
+      color: var(--color-accent);
+      font-family: var(--font-ui);
+      font-size: 0.92em;
+      font-weight: 700;
+      line-height: 1.1;
+      text-decoration: none;
+      font-variant-numeric: tabular-nums;
+      vertical-align: baseline;
+      position: relative;
+      transition:
+        background-color var(--duration-press) var(--ease-out),
+        color var(--duration-press) var(--ease-out),
+        border-color var(--duration-press) var(--ease-out);
+    }
+
+    @media (pointer: coarse) {
+      .sutta-body :global(.fn-ref)::after {
+        content: '';
+        position: absolute;
+        inset: -0.55rem -0.4rem;
+      }
+    }
+
+    .sutta-body :global(.fn-ref[aria-expanded='true']) {
+      background-color: var(--color-accent);
+      border-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .sutta-body :global(sup a:hover),
+      .sutta-body :global(.fn-ref:hover) {
+        background-color: var(--color-accent);
+        border-color: var(--color-accent);
+        color: var(--color-accent-ink);
+      }
+    }
+
+    /* Footnotes section (below the fold -> content-visibility: auto) */
+    .footnotes-section {
+      max-inline-size: var(--measure-reading);
+      margin-block-start: var(--space-2xl);
+      padding-block-start: var(--space-xl);
+      border-block-start: 1px solid var(--color-border-strong);
+      content-visibility: auto;
+      contain-intrinsic-size: auto none auto 24rem;
+    }
+
+    .footnotes-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      margin-block-end: var(--space-lg);
+    }
+
+    .footnotes-heading {
+      font-size: var(--text-title);
+    }
+
+    .footnotes-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .footnote-item {
+      display: grid;
+      grid-template-columns: 2rem minmax(0, 1fr);
+      gap: var(--space-xs);
+      padding: var(--space-sm);
+      border-radius: var(--radius-sm);
+      scroll-margin-block-start: 6rem;
+      transition: background-color var(--duration-ui) var(--ease-out);
+    }
+
+    .footnote-item:target {
+      background-color: var(--color-accent-subtle);
+    }
+
+    .footnote-num {
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 700;
+      color: var(--color-accent);
+      padding-block-start: 0.15em;
+    }
+
+    .footnote-content {
+      min-inline-size: 0;
+    }
+
+    .footnote-text {
+      font-family: var(--font-serif);
+      font-size: var(--text-ui);
+      line-height: 1.65;
+      color: var(--color-ink-secondary);
+      overflow-wrap: break-word;
+    }
+
+    .footnote-back {
+      display: inline-flex;
+      align-items: center;
+      margin-block-start: var(--space-2xs);
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .footnote-back:hover {
+        text-decoration: underline;
+      }
+    }
+
+    /* Sutta pager */
+    .sutta-pager {
+      max-inline-size: var(--measure-reading);
+      margin-block-start: var(--space-2xl);
+      padding-block-start: var(--space-xl);
+      border-block-start: 1px solid var(--color-border);
+      content-visibility: auto;
+      contain-intrinsic-size: auto none auto 10rem;
+    }
+
+    .sutta-pager-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      gap: var(--space-md);
+    }
+
+    .pager-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+      padding: var(--space-md);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background-color: var(--color-surface);
+      text-decoration: none;
+      transition: border-color var(--duration-press) var(--ease-out);
+    }
+
+    .pager-card--next {
+      text-align: end;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .pager-card:hover {
+        border-color: var(--color-accent);
+      }
+    }
+
+    .pager-code {
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 700;
+      color: var(--color-accent);
+    }
+
+    .pager-title {
+      font-family: var(--font-serif);
+      font-size: var(--text-ui);
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--color-ink);
+    }
+
+    .sutta-pager-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm) var(--space-md);
+      margin-block-start: var(--space-lg);
+    }
+
+    .pager-catalog-link {
+      font-family: var(--font-ui);
+      font-size: var(--text-ui);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .pager-catalog-link:hover {
+        text-decoration: underline;
+      }
+    }
+
+    /* Native Popover API footnote card */
+    .footnote-popover {
+      position: fixed;
+      inset: auto;
+      margin: 0;
+      inline-size: min(26rem, calc(100vw - 1.5rem));
+      max-inline-size: calc(100vw - 1.5rem);
+      padding: 0;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      background-color: var(--color-surface-elevated);
+      color: var(--color-ink);
+      box-shadow: var(--shadow-popover);
+      overflow: hidden;
+    }
+
+    .footnote-popover:not(:popover-open) {
+      display: none;
+    }
+
+    .footnote-popover-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-md);
+      border-block-end: 1px solid var(--color-border);
+      background-color: var(--color-surface);
+    }
+
+    .footnote-popover-title {
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 700;
+      color: var(--color-accent);
+    }
+
+    .footnote-popover-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 2.25rem;
+      min-block-size: 2.25rem;
+      border-radius: var(--radius-sm);
+      color: var(--color-ink-secondary);
+    }
+
+    @media (pointer: coarse) {
+      .footnote-popover-close {
+        min-inline-size: 2.75rem;
+        min-block-size: 2.75rem;
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .footnote-popover-close:hover {
+        background-color: var(--color-surface-subtle);
+        color: var(--color-ink);
+      }
+    }
+
+    .footnote-popover-body {
+      padding: var(--space-md);
+      max-block-size: min(20rem, 45dvh);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      font-family: var(--font-serif);
+      font-size: var(--text-ui);
+      line-height: 1.62;
+      color: var(--color-ink);
+      overflow-wrap: break-word;
+    }
+
+    .footnote-popover-footer {
+      padding: var(--space-xs) var(--space-md);
+      border-block-start: 1px solid var(--color-border);
+      background-color: var(--color-surface);
+    }
+
+    .footnote-popover-jump {
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .footnote-popover-jump:hover {
+        text-decoration: underline;
+      }
+    }
+
+    /* Clean print layout */
+    @media print {
+      .reader-main {
+        max-inline-size: none;
+        padding: 0;
+      }
+
+      .breadcrumbs,
+      .reader-bar-section,
+      .toc-mobile,
+      .toc-desktop,
+      .sutta-themes,
+      .sutta-pager,
+      .footnote-back,
+      .sutta-origin-link,
+      .footnote-popover {
+        display: none !important;
+      }
+
+      .sutta-print-url {
+        display: inline;
+        font-family: var(--font-ui);
+        word-break: break-all;
+      }
+
+      .sutta-header,
+      .sutta-body,
+      .footnotes-section {
+        max-inline-size: none;
+      }
+
+      .reader-grid {
+        display: block;
+      }
+
+      .footnotes-section,
+      .sutta-pager {
+        content-visibility: visible;
+        contain-intrinsic-size: none;
+      }
+
+      .sutta-body :global(h2),
+      .sutta-body :global(h3) {
+        break-after: avoid;
+      }
+
+      .footnote-item {
+        break-inside: avoid;
+        padding-inline: 0;
+      }
+
+      .sutta-body :global(sup a),
+      .sutta-body :global(.fn-ref) {
+        border: 0;
+        background: transparent;
+        padding: 0;
+        color: var(--color-ink);
+      }
+    }
+  }
+</style>

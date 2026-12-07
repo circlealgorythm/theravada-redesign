@@ -127,13 +127,13 @@
       "title": "Читалка сутты (/canon/[slug]) — мера 60-68ch, панель чтения, Popover-сноски",
       "user_visible_behavior": "Страница сутты даёт комфортное длинное чтение с настройками размера шрифта, интерлиньяжа и темы (День/Сепия/Ночь), интерактивными сносками по клику (Popover API), оглавлением, ссылкой на оригинал theravada.ru и чистой версией для печати.",
       "skills": ["impeccable", "modern-web-guidance", "emil-design-eng", "mobile-native"],
-      "status": "not_started",
+      "status": "passing",
       "verification": [
         "Проверить открытие/закрытие сносок на десктопе и мобильном (390px) без выхода за край экрана",
         "Проверить сохранение настроек шрифта/темы и работу с клавиатуры",
         "Проверить media print и отсутствие горизонтального переполнения"
       ],
-      "evidence": "",
+      "evidence": "Implemented Read-mode Sutta Reader in src/pages/canon/[slug].astro and src/scripts/reader.ts (plus anti-FOUC reader-prefs restore in BaseLayout.astro, print chrome hiding in reset.css, strict focusgroup typing in src/env.d.ts, and fixed 5 split headings in sn-56-11-dhammacakkappavattana.md). Features: 62ch Literata reading measure (~647.27px on both TOC and single-column suttas), breadcrumbs, canonical colophon with direct theravada.ru original URL, accessible role='toolbar' (focusgroup='toolbar wrap' + roving-tabindex fallback) for font size (90%-130%), line-height (Обычный/Просторный), Day/Sepia/Night theme, and print; mobile <details> & desktop sticky TOC with IntersectionObserver; progressively enhanced native Popover API footnotes (popover='auto') with viewport-clamped positioning (symmetric 12px margins on 390px), scrollable long commentary, Esc focus return, and bottom list backlinks; content-visibility: auto with contain-intrinsic-size on below-the-fold footnotes & pager (overridden to visible in @media print). Static checks: impeccable detect --json returned [] (0 findings); 0 hardcoded CSS colors outside :root; @media print rules verified in built CSS bundles (hides header/footer/toolbar/pager, reveals printable original URL and sets content-visibility: visible). Browser verification on http://127.0.0.1:4321 (1440×900 & 390×844 across snp-1-8-metta with 27 footnotes and sn-56-11-dhammacakkappavattana with 7 TOC sections): 0 console errors, 0 horizontal overflow, #sutta-text width 647.27px, all 27 fn-ref buttons upgraded, #fnref-1/#fnref-20/#fnref-27 popovers stay strictly inside viewport (390px: left=12px, right=363px vs clientWidth=375px), Esc closes & restores focus, toolbar ArrowRight keyboard nav, font/spacing/theme persistence across full page reload, and mobile <details> TOC toggle. pnpm astro check (20 files: 0 errors/warnings/hints), pnpm build (7 pages), and init.ps1 exited 0.",
       "notes": "Режим impeccable: Read. Использовать content-visibility там, где уместно для длинных текстов."
     },
     {

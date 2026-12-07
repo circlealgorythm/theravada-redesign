@@ -4,7 +4,7 @@
 - **Repository root directory:** `c:\Users\circlealgorythm\Documents\доки\Projects\Theravada_site`
 - **Standard startup path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (в bash: `./init.sh`)
 - **Standard verification path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (включает `pnpm install --frozen-lockfile`, `pnpm astro check` и `pnpm build`)
-- **Highest priority unfinished feature:** `F-07` — Читалка сутты (/canon/[slug]) — мера 60-68ch, панель чтения, Popover-сноски
+- **Highest priority unfinished feature:** `F-08` — Страница «С чего начать» (/start) и шаблон статьи/FAQ (/articles/[slug])
 - **Current blocker:** нет
 
 ---
@@ -138,3 +138,24 @@
 - **Commits:** `feat(F-06): add Operate-mode Pali Canon catalog (/canon) with Nikaya tabs, themes, and live filtering` (ветка `main`).
 - **Known risks:** Ссылки `/canon/[slug]` из каталога ведут на маршруты читалки сутт, которые создаются на следующем этапе `F-07`.
 - **Next best action:** В следующей сессии запустить `.\init.ps1`, перевести `F-07` в `"in_progress"` и реализовать Читалку сутты (`src/pages/canon/[slug].astro`, режим `Read`): книжная колонка `62ch`, панель чтения (размер шрифта, интерлиньяж, День/Сепия/Ночь с сохранением настроек), интерактивные Popover-сноски с безопасным позиционированием на 390px, оглавление, ссылка на оригинал `theravada.ru` и чистая версия для печати (`@media print`).
+
+---
+
+## Session Record — Session 7 (2026-12-07)
+- **Goal:** Выполнить фичу `F-07` — реализовать Читалку сутты (`/canon/[slug]`) в режиме `Read` с книжной мерой `60–68ch`, панелью настроек чтения, нативными Popover-сносками, оглавлением, ссылкой на оригинал `theravada.ru` и чистой печатью (`@media print`).
+- **Completed:**
+  - Изучены гайды `modern-web-guidance` (`viewport-aware-dropdowns`, `defer-rendering-heavy-content`, `toolbar`) и правила режима `Read` (`impeccable`).
+  - Реализованы [src/pages/canon/[slug].astro](src/pages/canon/[slug].astro) (генерация всех 5 сутт в каноническом порядке Никай `ДН -> МН -> СН -> АН -> КН`), [src/scripts/reader.ts](src/scripts/reader.ts) и [src/env.d.ts](src/env.d.ts) (строгая типизация `focusgroup`):
+    - Книжная колонка `62ch` (`647.27px` в `Literata Variable`), хлебные крошки, библиографический колофон с прямой ссылкой на оригинал `theravada.ru`, тематические теги и контрастная подача стихов-гатх на `Снп 1.8`.
+    - Доступная панель чтения (`role="toolbar"`, `focusgroup="toolbar wrap"` + roving-tabindex fallback) с масштабом шрифта (`90%–130%`), интерлиньяжем (`Обычный`/`Просторный`), темой (`День`/`Сепия`/`Ночь`) и кнопкой печати; восстановление `theravada-reader-prefs` вынесено в inline-скрипт `<head>` [src/layouts/BaseLayout.astro](src/layouts/BaseLayout.astro) (без FOUC/CLS).
+    - Прогрессивное улучшение сносок `sup a[href^="#fn-"]` -> `<button class="fn-ref">` с единым нативным `<aside id="footnote-popover" popover="auto">`, viewport-clamped позиционированием (симметричные отступы `12px` на `390px` с учётом `clientWidth`), скроллом для длинных примечаний (`Снп 1.8` #20), возвратом фокуса по `Esc` и обратными ссылками `↩ К тексту`.
+    - Мобильное `<details>` и десктопное `sticky` оглавление (`IntersectionObserver`), `content-visibility: auto` + `contain-intrinsic-size` на секциях ниже первого экрана (сброс в `visible` при печати) и базовые правила `@media print` в [src/styles/reset.css](src/styles/reset.css).
+  - Исправлены 5 разорванных переносом строки подзаголовков `##` в [src/content/suttas/sn-56-11-dhammacakkappavattana.md](src/content/suttas/sn-56-11-dhammacakkappavattana.md) (без изменения текста оригинала), чтобы оглавление `СН 56.11` строилось чисто.
+- **Verification run:**
+  - `impeccable detect --json src/pages/canon/[slug].astro src/styles/reset.css src/layouts/BaseLayout.astro` -> `[]` (`0` замечаний); `0` зашитых CSS-цветов вне `:root`.
+  - Проверка в браузере (`browser`-субагент, `http://127.0.0.1:4321`, `1440×900` и `390×844` на `snp-1-8-metta` и `sn-56-11-dhammacakkappavattana`): `0` ошибок консоли, `0px` горизонтального скролла, ширина `#sutta-text` `647.27px` (на обеих суттах), все `27` сносок на `Снп 1.8` улучшены в `.fn-ref`, поповеры `#fnref-1`/`#fnref-20`/`#fnref-27` строго в пределах экрана (`390px`: `left=12px`, `right=363px` при `clientWidth=375px`), `Esc` закрывает поповер и возвращает фокус, клавиатурная навигация `ArrowRight` по тулбару, сохранение `120%` / `Просторный` / `Ночь` после перезагрузки, переключение мобильного `<details>` оглавления, наличие всех `@media print` правил в собранных CSS-бандлах.
+  - `powershell -ExecutionPolicy Bypass -File .\init.ps1`: exit code `0` (`pnpm astro check`: `20 files: 0 errors, 0 warnings, 0 hints`; `pnpm build`: `7 page(s) built`; `8/12 passing`).
+- **Evidence recorded:** в `feature_list.json` фича `F-07` переведена в `"passing"` с зафиксированным `evidence`.
+- **Commits:** `feat(F-07): build Read-mode sutta reader (/canon/[slug]) with Popover footnotes and reader toolbar` (ветка `main`).
+- **Known risks:** Встроенный webview-браузер субагента не поддерживает `page.emulateMedia({ media: 'print' })`, поэтому `@media print` верифицирован по собранным CSS-бандлам и DOM-селекторам; живой предпросмотр печати стоит дополнительно открыть при финальной приёмке `F-10`. Внутренние маршруты `/start` и `/articles/[slug]` создаются в следующей фиче `F-08`.
+- **Next best action:** В следующей сессии запустить `.\init.ps1`, перевести `F-08` в `"in_progress"` и реализовать страницу «С чего начать» (`/start`) и шаблон статей/FAQ (`/articles/[slug]`, режим `Read`) с гравюрой `palm-leaf-manuscript.webp`, нативным `<details>/<summary>` для FAQ, оглавлением и переходами к рекомендованным суттам.

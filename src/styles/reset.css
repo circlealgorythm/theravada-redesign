@@ -191,5 +191,13 @@
       color: inherit;
       text-decoration: underline;
     }
+
+    .site-header,
+    .site-footer,
+    .skip-link,
+    dialog,
+    [popover] {
+      display: none !important;
+    }
   }
 }

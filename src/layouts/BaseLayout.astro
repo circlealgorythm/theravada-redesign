@@ -39,16 +39,46 @@ const {
       (() => {
         try {
           const saved = localStorage.getItem('theravada-theme');
-          if (saved !== 'day' && saved !== 'sepia' && saved !== 'night') return;
-          document.documentElement.dataset.theme = saved;
-          const scheme = saved === 'night' ? 'dark' : 'light';
-          const color =
-            saved === 'night' ? '#171411' : saved === 'sepia' ? '#F0E5D1' : '#FAF6EE';
-          const schemeMeta = document.querySelector('meta[name="color-scheme"]');
-          if (schemeMeta) schemeMeta.setAttribute('content', scheme);
-          const colorMetas = document.querySelectorAll('meta[name="theme-color"][data-theme-color]');
-          for (const el of colorMetas) {
-            el.setAttribute('content', color);
+          if (saved === 'day' || saved === 'sepia' || saved === 'night') {
+            document.documentElement.dataset.theme = saved;
+            const scheme = saved === 'night' ? 'dark' : 'light';
+            const color =
+              saved === 'night' ? '#171411' : saved === 'sepia' ? '#F0E5D1' : '#FAF6EE';
+            const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+            if (schemeMeta) schemeMeta.setAttribute('content', scheme);
+            const colorMetas = document.querySelectorAll(
+              'meta[name="theme-color"][data-theme-color]',
+            );
+            for (const el of colorMetas) {
+              el.setAttribute('content', color);
+            }
+          }
+
+          const rawReader = localStorage.getItem('theravada-reader-prefs');
+          if (rawReader) {
+            const parsed = JSON.parse(rawReader);
+            if (
+              parsed &&
+              typeof parsed.fontScale === 'number' &&
+              parsed.fontScale >= 0.85 &&
+              parsed.fontScale <= 1.4
+            ) {
+              document.documentElement.style.setProperty(
+                '--reader-font-scale',
+                String(parsed.fontScale),
+              );
+            }
+            if (
+              parsed &&
+              typeof parsed.lineHeightOffset === 'number' &&
+              parsed.lineHeightOffset >= -0.1 &&
+              parsed.lineHeightOffset <= 0.3
+            ) {
+              document.documentElement.style.setProperty(
+                '--reader-line-height-offset',
+                String(parsed.lineHeightOffset),
+              );
+            }
           }
         } catch {
           // Graceful degradation if localStorage is blocked
