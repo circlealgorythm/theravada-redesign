@@ -2,6 +2,9 @@
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import bodhiBranch from '../assets/illustrations/bodhi-branch.webp';
+import mahabodhiStupa from '../assets/illustrations/mahabodhi-stupa.webp';
+import printedCanonVolume from '../assets/illustrations/printed-canon-volume.webp';
+import theravadaMonastery from '../assets/illustrations/theravada-monastery.webp';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { buildCanonBookSchema, buildWebsiteSchema } from '../lib/seo';
 import { withBase } from '../lib/urls';
@@ -67,6 +70,17 @@ function getArticleHref(id: string): string {
   return id === 's-chego-nachat' ? withBase('/start') : withBase(`/articles/${id}`);
 }
 
+const PRINTED_CANON_VOLUMES = [
+  { name: 'Мадджхима-никая', volumes: '3 тома', href: 'https://www.ganga.ru/series/paliyskiy-kanon' },
+  { name: 'Саньютта-никая', volumes: '5 томов', href: 'https://www.ganga.ru/series/paliyskiy-kanon' },
+  {
+    name: 'Ангуттара-никая',
+    volumes: '4 тома',
+    href: 'https://www.ganga.ru/book/anguttara-nikaya-chast-i',
+  },
+  { name: 'Суттанипата', volumes: '1 том', href: 'https://www.ganga.ru/series/paliyskiy-kanon' },
+] as const;
+
 const homeDescription =
   'Русскоязычная библиотека буддизма Тхеравады: переводы Палийского канона (Сутта-Питака), руководство «С чего начать», новости архива и благословения Учителей.';
 
@@ -112,22 +126,174 @@ const homeJsonLd = [
           </div>
         </div>
 
-        <figure class="home-hero-vignette">
-          <div class="vignette-frame">
-            <Image
-              src={bodhiBranch}
-              alt="Книжная гравюра ветви дерева Бодхи с шестью листьями, выполненная тушью"
-              class="vignette-image"
-              widths={[480, 720, 960]}
-              sizes="(min-width: 64rem) 40vw, 90vw"
-              loading="eager"
-              fetchpriority="high"
-            />
+        <figure class="home-hero-collage">
+          <div class="collage-stage">
+            <div class="collage-backplate" aria-hidden="true"></div>
+            <div class="collage-frame collage-frame--accent" aria-hidden="true"></div>
+            <div class="collage-frame collage-frame--ink" aria-hidden="true"></div>
+
+            <div class="collage-plate collage-plate--stupa">
+              <Image
+                src={mahabodhiStupa}
+                alt="Архивная сепия-фотография ступы храма Махабодхи в утренней дымке"
+                class="collage-photo"
+                widths={[360, 560, 760]}
+                sizes="(min-width: 64rem) 24vw, 62vw"
+                loading="eager"
+                fetchpriority="high"
+              />
+            </div>
+
+            <div class="collage-plate collage-plate--monastery">
+              <Image
+                src={theravadaMonastery}
+                alt="Деревянные павильоны лесного монастыря традиции Тхеравада среди тропических деревьев"
+                class="collage-photo"
+                widths={[320, 480, 640]}
+                sizes="(min-width: 64rem) 20vw, 52vw"
+                loading="eager"
+              />
+            </div>
+
+            <div class="collage-plate collage-plate--bodhi">
+              <Image
+                src={bodhiBranch}
+                alt="Книжная гравюра ветви дерева Бодхи, выполненная тушью"
+                class="collage-engraving"
+                widths={[240, 360]}
+                sizes="(min-width: 64rem) 12vw, 32vw"
+                loading="eager"
+              />
+            </div>
           </div>
+
           <figcaption class="vignette-caption text-label">
-            Тхеравада — «Учение старейшин» · Типитака в переводах редакции theravada.ru
+            Тхеравада — «Учение Старцев» · Типитака в переводах редакции theravada.ru
           </figcaption>
         </figure>
+      </div>
+    </section>
+
+    <section class="home-section home-announcement" aria-labelledby="printed-canon-heading">
+      <div class="home-container">
+        <div class="announcement-spread">
+          <a
+            class="announcement-book-link"
+            href="https://www.ganga.ru/series/paliyskiy-kanon"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Серия «Палийский Канон» на сайте издательства «Ганга»"
+          >
+            <div class="announcement-book-frame">
+              <Image
+                src={printedCanonVolume}
+                alt="Печатный том Палийского Канона в твёрдом переплёте с золотым тиснением колеса Дхаммы"
+                class="announcement-book-image"
+                widths={[240, 360, 480]}
+                sizes="(min-width: 64rem) 180px, (min-width: 48rem) 160px, 44vw"
+                loading="eager"
+              />
+            </div>
+          </a>
+
+          <div class="announcement-main">
+            <p class="announcement-kicker text-label">Объявление · Печатное издание</p>
+            <h2 id="printed-canon-heading">Палийский Канон в печатном виде</h2>
+            <p class="announcement-lead text-ui">
+              Вы можете купить переводы Палийского Канона в печатном варианте в издательстве
+              «Ганга»:
+            </p>
+
+            <ul class="printed-volumes" role="list">
+              {
+                PRINTED_CANON_VOLUMES.map((item) => (
+                  <li class="printed-volume-item">
+                    <a
+                      class="printed-volume-link"
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span class="printed-volume-name">{item.name}</span>
+                      <span class="printed-volume-count text-label tabular-nums">
+                        {item.volumes}
+                      </span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+
+            <div class="announcement-actions">
+              <a
+                class="btn-primary"
+                href="https://www.ganga.ru/series/paliyskiy-kanon"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Перейти в издательство «Ганга» ↗
+              </a>
+              <a
+                class="btn-quiet"
+                href="https://www.ganga.ru/book/anguttara-nikaya-chast-i"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Подробнее об издании ↗
+              </a>
+            </div>
+          </div>
+
+          <aside class="announcement-community" aria-labelledby="community-heading">
+            <p class="announcement-kicker text-label">Община и центр</p>
+            <h3 id="community-heading" class="community-title">Наш буддийский центр</h3>
+            <p class="community-desc text-ui">
+              Санкт-Петербургская община буддистов Тхеравады — лекции, совместная практика и
+              поддержка переводов.
+            </p>
+            <ul class="community-links" role="list">
+              <li>
+                <a
+                  class="community-link text-ui"
+                  href="http://www.spb.theravada.ru"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>Санкт-Петербург (spb.theravada.ru)</span>
+                  <span class="community-arrow" aria-hidden="true">↗</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  class="community-link text-ui"
+                  href="https://vk.com/theravada_ru"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>Сообщество ВКонтакте</span>
+                  <span class="community-arrow" aria-hidden="true">↗</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  class="community-link text-ui"
+                  href="https://board.buddhist.ru/forumdisplay.php?f=32"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>Форум «Тхеравада.ру»</span>
+                  <span class="community-arrow" aria-hidden="true">↗</span>
+                </a>
+              </li>
+              <li>
+                <a class="community-link text-ui" href={withBase('/about')}>
+                  <span>Контакты и поддержка проекта</span>
+                  <span class="community-arrow" aria-hidden="true">→</span>
+                </a>
+              </li>
+            </ul>
+          </aside>
+        </div>
       </div>
     </section>
 
@@ -369,13 +535,13 @@ const homeJsonLd = [
 
     /* 1. Editorial Hero Spread */
     .home-hero {
-      padding-block: var(--space-xl) var(--space-2xl);
+      padding-block: var(--space-lg) var(--space-xl);
       border-block-end: 1px solid var(--color-border);
     }
 
     @media (min-width: 64rem) {
       .home-hero {
-        padding-block: var(--space-2xl) var(--space-3xl);
+        padding-block: var(--space-xl) var(--space-2xl);
       }
     }
 
@@ -388,7 +554,7 @@ const homeJsonLd = [
 
     @media (min-width: 64rem) {
       .home-hero-grid {
-        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.96fr);
         gap: var(--space-2xl);
       }
     }
@@ -485,36 +651,116 @@ const homeJsonLd = [
       transform: scale(0.98);
     }
 
-    .home-hero-vignette {
+    /* Modernized architectural collage inspired by the original theravada.ru framed header */
+    .home-hero-collage {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: var(--space-sm);
     }
 
-    .vignette-frame {
+    .collage-stage {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: repeat(10, minmax(0, 1fr));
       inline-size: 100%;
-      max-inline-size: 28rem;
-      padding: var(--space-sm);
+      max-inline-size: 31rem;
+      aspect-ratio: 11 / 9.5;
     }
 
-    .vignette-image {
+    .collage-backplate {
+      grid-column: 2 / 12;
+      grid-row: 2 / 9;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      pointer-events: none;
+    }
+
+    .collage-frame {
+      pointer-events: none;
+    }
+
+    .collage-frame--accent {
+      grid-column: 1 / 8;
+      grid-row: 1 / 7;
+      border: 2px solid var(--color-accent);
+      z-index: 1;
+    }
+
+    .collage-frame--ink {
+      grid-column: 6 / 13;
+      grid-row: 4 / 11;
+      border: 1px solid var(--color-border-strong);
+      z-index: 1;
+    }
+
+    .collage-plate {
+      position: relative;
+      overflow: hidden;
+      padding: var(--space-2xs);
+      background-color: var(--color-bg);
+      border: 1px solid var(--color-border-strong);
+    }
+
+    .collage-plate--stupa {
+      grid-column: 5 / 12;
+      grid-row: 1 / 8;
+      z-index: 2;
+    }
+
+    .collage-plate--monastery {
+      grid-column: 1 / 7;
+      grid-row: 5 / 10;
+      z-index: 3;
+    }
+
+    .collage-plate--bodhi {
+      grid-column: 8 / 13;
+      grid-row: 7 / 11;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-xs);
+      background-color: var(--color-surface-elevated);
+      border-color: var(--color-accent);
+    }
+
+    .collage-photo {
+      display: block;
       inline-size: 100%;
-      block-size: auto;
-      filter: brightness(1.1) contrast(1.1);
+      block-size: 100%;
+      object-fit: cover;
+      filter: contrast(1.03);
+    }
+
+    .collage-engraving {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: contain;
+      filter: brightness(1.08) contrast(1.12);
       mix-blend-mode: multiply;
-      -webkit-mask-image: radial-gradient(ellipse 84% 82% at center, currentColor 66%, transparent 99%);
-      mask-image: radial-gradient(ellipse 84% 82% at center, currentColor 66%, transparent 99%);
     }
 
-    /* Push cream paper to pure white then invert to pure black before screen-blending onto Night slate */
-    :global(:root[data-theme='night']) .vignette-image {
+    /* Gentle tonal dimming in Night theme so bright paper/sky plates never glare */
+    :global(:root[data-theme='night']) .collage-photo,
+    :global(:root[data-theme='night']) .announcement-book-image {
+      filter: brightness(0.86) contrast(1.06);
+    }
+
+    :global(:root[data-theme='night']) .collage-engraving {
       filter: brightness(1.1) contrast(1.14) invert(1) sepia(0.28) saturate(0.8) brightness(0.9);
       mix-blend-mode: screen;
     }
 
     @media (prefers-color-scheme: dark) {
-      :global(:root:not([data-theme])) .vignette-image {
+      :global(:root:not([data-theme])) .collage-photo,
+      :global(:root:not([data-theme])) .announcement-book-image {
+        filter: brightness(0.86) contrast(1.06);
+      }
+
+      :global(:root:not([data-theme])) .collage-engraving {
         filter: brightness(1.1) contrast(1.14) invert(1) sepia(0.28) saturate(0.8) brightness(0.9);
         mix-blend-mode: screen;
       }
@@ -523,7 +769,204 @@ const homeJsonLd = [
     .vignette-caption {
       text-align: center;
       font-weight: 400;
-      max-inline-size: 38ch;
+      max-inline-size: 40ch;
+    }
+
+    /* 2. Prominent Printed Pali Canon Announcement & Community Rail */
+    .home-announcement {
+      padding-block: var(--space-xl);
+      background-color: var(--color-surface);
+    }
+
+    @media (min-width: 64rem) {
+      .home-announcement {
+        padding-block: var(--space-2xl);
+      }
+    }
+
+    .announcement-spread {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      background-color: var(--color-surface-elevated);
+    }
+
+    @media (min-width: 48rem) {
+      .announcement-spread {
+        grid-template-columns: 10.5rem minmax(0, 1fr);
+        padding: var(--space-xl);
+        align-items: start;
+      }
+
+      .announcement-community {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (min-width: 64rem) {
+      .announcement-spread {
+        grid-template-columns: 11.5rem minmax(0, 1.35fr) minmax(0, 0.85fr);
+        gap: var(--space-xl);
+        align-items: stretch;
+      }
+
+      .announcement-community {
+        grid-column: auto;
+      }
+    }
+
+    .announcement-book-link {
+      display: block;
+      inline-size: 100%;
+      max-inline-size: 11.5rem;
+      justify-self: center;
+      text-decoration: none;
+    }
+
+    .announcement-book-frame {
+      position: relative;
+      padding: var(--space-2xs);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-bg);
+      transition:
+        border-color var(--duration-press) var(--ease-out),
+        transform var(--duration-press) var(--ease-out);
+    }
+
+    .announcement-book-image {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      border-radius: var(--radius-xs);
+    }
+
+    .announcement-main {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      min-inline-size: 0;
+    }
+
+    .announcement-kicker {
+      color: var(--color-accent);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .announcement-lead {
+      color: var(--color-ink-secondary);
+      max-inline-size: 54ch;
+      text-wrap: pretty;
+    }
+
+    .printed-volumes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+      gap: var(--space-xs);
+      margin-block: var(--space-2xs);
+    }
+
+    .printed-volume-item {
+      min-inline-size: 0;
+    }
+
+    .printed-volume-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      block-size: 100%;
+      min-block-size: 2.75rem;
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-bg);
+      color: var(--color-ink);
+      text-decoration: none;
+      transition:
+        border-color var(--duration-press) var(--ease-out),
+        background-color var(--duration-press) var(--ease-out);
+    }
+
+    .printed-volume-name {
+      font-family: var(--font-serif);
+      font-size: var(--text-ui);
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .printed-volume-count {
+      color: var(--color-secondary);
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .announcement-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-block-start: var(--space-2xs);
+    }
+
+    .announcement-community {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      padding-block-start: var(--space-lg);
+      border-block-start: 1px solid var(--color-border);
+      min-inline-size: 0;
+    }
+
+    @media (min-width: 64rem) {
+      .announcement-community {
+        padding-block-start: 0;
+        padding-inline-start: var(--space-xl);
+        border-block-start: 0;
+        border-inline-start: 1px solid var(--color-border);
+      }
+    }
+
+    .community-title {
+      font-size: var(--text-title);
+      color: var(--color-ink);
+    }
+
+    .community-desc {
+      color: var(--color-ink-secondary);
+      text-wrap: pretty;
+    }
+
+    .community-links {
+      display: flex;
+      flex-direction: column;
+      margin-block-start: var(--space-xs);
+      border-block-start: 1px solid var(--color-border);
+    }
+
+    .community-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-block-size: 2.75rem;
+      padding-block: var(--space-2xs);
+      border-block-end: 1px solid var(--color-border);
+      color: var(--color-ink);
+      font-weight: 500;
+      text-decoration: none;
+      transition: color var(--duration-press) var(--ease-out);
+    }
+
+    .community-arrow {
+      color: var(--color-accent);
+      flex-shrink: 0;
     }
 
     /* Shared Section Cadence */
@@ -1042,6 +1485,21 @@ const homeJsonLd = [
 
     /* Capability-gated hover states (never sticky on touch) */
     @media (hover: hover) and (pointer: fine) {
+      .announcement-book-link:hover .announcement-book-frame {
+        border-color: var(--color-accent);
+        transform: translateY(-2px);
+      }
+
+      .printed-volume-link:hover {
+        border-color: var(--color-accent);
+        background-color: var(--color-surface);
+      }
+
+      .printed-volume-link:hover .printed-volume-name,
+      .community-link:hover {
+        color: var(--color-accent);
+      }
+
       .section-all-link:hover,
       .blessing-source:hover {
         color: var(--color-accent-hover);
