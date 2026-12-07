@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
+import kutodoPagoda from '../assets/gallery/kutodo-pagoda-myanmar.webp';
 import mahabodhiStupa from '../assets/illustrations/mahabodhi-stupa.webp';
 import printedCanonVolume from '../assets/illustrations/printed-canon-volume.webp';
 import samadhiBuddha from '../assets/illustrations/samadhi-buddha.webp';
@@ -131,6 +132,17 @@ const homeJsonLd = [
             <div class="collage-backplate" aria-hidden="true"></div>
             <div class="collage-frame collage-frame--accent" aria-hidden="true"></div>
             <div class="collage-frame collage-frame--ink" aria-hidden="true"></div>
+
+            <div class="collage-plate collage-plate--kutodo">
+              <Image
+                src={kutodoPagoda}
+                alt="Белые павильоны пагоды Кутодо в Мьянме, где на мраморных плитах высечена Типитака"
+                class="collage-photo"
+                widths={[280, 420, 600]}
+                sizes="(min-width: 64rem) 16vw, 40vw"
+                loading="eager"
+              />
+            </div>
 
             <div class="collage-plate collage-plate--stupa">
               <Image
@@ -702,22 +714,28 @@ const homeJsonLd = [
       border: 1px solid var(--color-border-strong);
     }
 
-    .collage-plate--stupa {
-      grid-column: 5 / 12;
-      grid-row: 1 / 8;
+    .collage-plate--kutodo {
+      grid-column: 2 / 7;
+      grid-row: 2 / 6;
       z-index: 2;
+    }
+
+    .collage-plate--stupa {
+      grid-column: 6 / 12;
+      grid-row: 1 / 8;
+      z-index: 3;
     }
 
     .collage-plate--monastery {
       grid-column: 1 / 7;
-      grid-row: 5 / 10;
-      z-index: 3;
+      grid-row: 6 / 10;
+      z-index: 4;
     }
 
     .collage-plate--buddha {
       grid-column: 8 / 13;
       grid-row: 7 / 11;
-      z-index: 4;
+      z-index: 5;
       border-color: var(--color-accent);
     }
 
