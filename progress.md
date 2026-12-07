@@ -4,7 +4,7 @@
 - **Repository root directory:** `c:\Users\circlealgorythm\Documents\доки\Projects\Theravada_site`
 - **Standard startup path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (в bash: `./init.sh`)
 - **Standard verification path:** `powershell -ExecutionPolicy Bypass -File .\init.ps1` (включает `pnpm install --frozen-lockfile`, `pnpm astro check` и `pnpm build`)
-- **Highest priority unfinished feature:** `F-05` — Главная страница (/) — тёплый editorial-вход и быстрая навигация к Канону
+- **Highest priority unfinished feature:** `F-06` — Каталог Палийского канона (/canon) — Никаи, темы и фильтрация
 - **Current blocker:** нет
 
 ---
@@ -95,3 +95,26 @@
 - **Commits:** `feat(F-04): add shared header, footer, mobile drawer, theme switcher, and native search dialog` (ветка `main`).
 - **Known risks:** Внутренние маршруты `/canon`, `/canon/[slug]`, `/start`, `/articles/[slug]` ещё не созданы и реализуются на следующих этапах `F-06`–`F-08`; нативные свойства `closedby` и `overscroll-behavior` на нескроллящемся `::backdrop` имеют Safari-fallback / progressive enhancement и потребуют финальной проверки на реальном телефоне после деплоя.
 - **Next best action:** В следующей сессии запустить `.\init.ps1`, перевести `F-05` в `"in_progress"` и сверстать полноценную Главную страницу (`/`) в спокойном режиме `Persuade` с гравюрной виньеткой `bodhi-branch.webp`, быстрым стартом для новичков, навигатором по 5 Никаям, свежими обновлениями 2026 года и благословениями Учителей.
+
+---
+
+## Session Record — Session 5 (2026-12-07)
+- **Goal:** Выполнить фичу `F-05` — сверстать Главную страницу (`/`) в спокойном книжном режиме `Persuade` с реальными данными всех 5 коллекций и гравюрной виньеткой ветви дерева Бодхи.
+- **Completed:**
+  - Установлена прямая зависимость `sharp@0.35.6` (`package.json`, `pnpm-lock.yaml`) для встроенной оптимизации изображений Astro `<Image />` в строгой изоляции `pnpm`.
+  - Сверстана полноценная Главная страница [src/pages/index.astro](src/pages/index.astro) из 5 композиционно различных книжных секций без декоративных «бровей» и выдуманных метрик:
+    1. Асимметричный титульный разворот (hero) с рабочими действиями («Открыть Палийский канон», «С чего начать», «Поиск по текстам» `[data-search-open]`) и гравюрой `bodhi-branch.webp` (`fetchpriority="high"`, `loading="eager"`, `480w/10КБ`, `720w/22КБ`, `960w/44КБ`) с бесшовным блендингом (`multiply` в День/Сепия и инверсия + `screen` в Ночи без видимого прямоугольного контура).
+    2. Блок ориентации: тональный гид «Впервые в Тхераваде» (3 реальные статьи по порядку) и книжный реестр «Сутты для чтения» (5 реальных сутт по всем Никаям).
+    3. Навигатор «Пять Никай Сутта-Питаки» (`ДН`, `МН`, `СН`, `АН`, `КН`) с переходами в `/canon?nikaya=...` и ссылкой на оригинальный индекс `theravada.ru/Teaching/canon.htm`.
+    4. Хроника «Новые книги и обновления» (5 реальных записей 2026 года из `updates.json`).
+    5. Блок «Благословения Учителей» (Дост. Бхиккху Бодхи 2010 и Др. Паллеканде Ратанасара Анунаикатхера 2013 из `blessings.json`).
+  - По итогам визуальной инспекции первого скриншота добавлен `a` (и `span, summary, details`) в `box-sizing: border-box` в `src/styles/reset.css` (высота кнопок-ссылок в hero выровнена ровно до `44px`) и откалиброван фильтр гравюры `bodhi-branch.webp` для полного исчезновения фонового прямоугольника в День/Сепия/Ночь.
+- **Verification run:**
+  - Аудит ссылок в `dist/index.html`: `57` тегов `<a>` (`23` уникальных `href`), `0` заглушек `#` — все ссылки ведут строго на канонические маршруты прототипа или проверенные внешние URL `theravada.ru` / `forum.theravada.ru`.
+  - `impeccable detect --json src/pages/index.astro src/styles/reset.css` -> `[]` (`0` замечаний); `0` зашитых CSS-цветов вне `:root`.
+  - Проверка в браузере (`browser`-субагент, `http://127.0.0.1:4321/`, `1440×900` и `390×844`, День и Ночь): `0` ошибок консоли, `0` горизонтального скролла, полная читаемость первого экрана, бесшовная гравюра без краёв прямоугольника в День и Ночь, все 3 кнопки hero ровно `44px` на одной базовой линии, рабочее открытие поиска по кнопке в hero.
+  - `powershell -ExecutionPolicy Bypass -File .\init.ps1`: exit code `0` (`pnpm astro check`: `15 files: 0 errors, 0 warnings, 0 hints`; `pnpm build`: чистая сборка с оптимизацией 3 WebP-вариантов; `6/12 passing`).
+- **Evidence recorded:** в `feature_list.json` фича `F-05` переведена в `"passing"` с зафиксированным `evidence`.
+- **Commits:** `feat(F-05): build editorial Home page with Bodhi engraving and real theravada.ru collections` (ветка `main`).
+- **Known risks:** Внутренние маршруты `/canon`, `/canon/[slug]`, `/start` и `/articles/[slug]`, на которые ссылается Главная, будут созданы в `F-06`–`F-08` (сейчас отдают 404 — это ожидаемо по однофичевому правилу харнесса).
+- **Next best action:** В следующей сессии запустить `.\init.ps1`, перевести `F-06` в `"in_progress"` и реализовать страницу Каталога Палийского канона (`/canon`, режим `Operate`) с вкладками 5 Никай, поддержкой `?nikaya=...`, тематическим рубрикатором, живой фильтрацией, пустым состоянием и гравюрой `dhammacakka-ornament.webp`.

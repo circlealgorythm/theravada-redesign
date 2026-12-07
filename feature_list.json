@@ -95,13 +95,13 @@
       "title": "Главная страница (/) — тёплый editorial-вход и быстрая навигация к Канону",
       "user_visible_behavior": "Главная страница объединяет спокойный первый экран с гравюрной виньеткой, быстрый вход для новичков, навигатор по 5 Никаям, блок свежих обновлений/книг и блок благословений Учителей.",
       "skills": ["impeccable", "modern-web-guidance", "emil-design-eng"],
-      "status": "not_started",
+      "status": "passing",
       "verification": [
         "Проверить в browser-субагенте на 1440px и 390px отсутствие горизонтального скролла и читаемость первого экрана",
         "Убедиться, что все ссылки главной ведут на существующие разделы/сутты или внешние ресурсы theravada.ru",
         "Выполнить pnpm build"
       ],
-      "evidence": "",
+      "evidence": "Implemented calm Persuade editorial Home page in src/pages/index.astro using all 5 Astro Content Collections (suttas, articles, nikayas, updates, blessings) and responsive Astro <Image> (sharp 0.35.6 installed: bodhi-branch.webp built at 480w/10kB, 720w/22kB, 960w/44kB with fetchpriority='high' & loading='eager'). Added seamless multiply/screen blending for bodhi-branch.webp across Day/Sepia/Night (zero rectangular border) and added 'a' to border-box in src/styles/reset.css so all hero actions align cleanly at 44px. Link audit on dist/index.html: 57 <a> links (23 unique hrefs) strictly pointing to canonical prototype routes (/canon, /canon/[slug], /canon?nikaya=..., /start, /articles/[slug], #main-content) or verified external theravada.ru/forum.theravada.ru URLs (0 '#' placeholders). impeccable detect --json returned [] (0 findings); 0 hardcoded CSS colors outside :root. Browser verification on http://127.0.0.1:4321 (1440×900 & 390×844, Day & Night): 0 console errors, 0 horizontal overflow, full above-the-fold hero legibility, all 5 sections populated with real data, hero search button opens #site-search-dialog, seamless borderless Bodhi engraving in Day and Night, 44px hero buttons. pnpm astro check (15 files: 0 errors/warnings/hints), pnpm build, and init.ps1 exited 0.",
       "notes": "Режим impeccable: спокойный Persuade с уважением к библиотечной традиции."
     },
     {

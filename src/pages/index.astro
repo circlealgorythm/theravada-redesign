@@ -1,104 +1,409 @@
 ---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import bodhiBranch from '../assets/illustrations/bodhi-branch.webp';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ThemeSwitcher from '../components/ThemeSwitcher.astro';
+import { withBase } from '../lib/urls';
+
+const [rawSuttas, rawArticles, rawNikayas, rawUpdates, rawBlessings] = await Promise.all([
+  getCollection('suttas'),
+  getCollection('articles'),
+  getCollection('nikayas'),
+  getCollection('updates'),
+  getCollection('blessings'),
+]);
+
+// Canonical reading order for first-time and returning readers (starting with the First Discourse)
+const SUTTA_FEATURE_ORDER: Readonly<Record<string, number>> = {
+  'sn-56-11-dhammacakkappavattana': 1,
+  'an-3-65-kalama': 2,
+  'mn-61-ambalatthika-rahulovada': 3,
+  'dn-31-sigalavada': 4,
+  'snp-1-8-metta': 5,
+};
+
+const suttas = [...rawSuttas].sort(
+  (a, b) => (SUTTA_FEATURE_ORDER[a.id] ?? 99) - (SUTTA_FEATURE_ORDER[b.id] ?? 99),
+);
+const articles = [...rawArticles].sort((a, b) => a.data.order - b.data.order);
+const nikayas = [...rawNikayas].sort((a, b) => a.data.order - b.data.order);
+const updates = [...rawUpdates].sort((a, b) => b.data.date.localeCompare(a.data.date));
+const blessings = [...rawBlessings].sort((a, b) => a.data.date.localeCompare(b.data.date));
+
+const UPDATE_CATEGORY_LABELS: Readonly<Record<'book' | 'lectures' | 'canon', string>> = {
+  book: 'Книга',
+  lectures: 'Лекции',
+  canon: 'Канон',
+};
+
+const RU_MONTHS = [
+  'января',
+  'февраля',
+  'марта',
+  'апреля',
+  'мая',
+  'июня',
+  'июля',
+  'августа',
+  'сентября',
+  'октября',
+  'ноября',
+  'декабря',
+] as const;
+
+function formatRussianDate(isoDate: string): string {
+  const [year, monthStr, dayStr] = isoDate.split('-');
+  const monthIndex = Number(monthStr) - 1;
+  const day = Number(dayStr);
+  const monthName = RU_MONTHS[monthIndex];
+  if (!year || !monthName || Number.isNaN(day)) {
+    return isoDate;
+  }
+  return `${day} ${monthName} ${year}`;
+}
+
+function getArticleHref(id: string): string {
+  return id === 's-chego-nachat' ? withBase('/start') : withBase(`/articles/${id}`);
+}
 ---
 
 <BaseLayout
-  title="Тхеравада.ру — Учение Будды"
-  description="Русскоязычная библиотека и переводы Палийского канона в дизайне «Современная книжная классика»."
+  title="Тхеравада.ру — Учение Будды и библиотека Палийского канона"
+  description="Русскоязычная библиотека буддизма Тхеравады: переводы Палийского канона (Сутта-Питака), руководство «С чего начать», новости архива и благословения Учителей."
 >
-  <main id="main-content" class="ds-page">
-    <section class="ds-intro" aria-labelledby="page-heading">
-      <h1 id="page-heading">Тхеравада.ру — Современная книжная классика</h1>
-      <p class="ds-subtitle text-ui">
-        Общая навигационная оболочка, переключатель режимов освещения и быстрый поиск по реальным
-        текстам Палийского канона (этап F-04). Полная главная страница собирается на следующем
-        шаге F-05.
-      </p>
+  <main id="main-content" class="home-page">
+    <section class="home-hero" aria-labelledby="home-hero-title">
+      <div class="home-container home-hero-grid">
+        <div class="home-hero-copy">
+          <h1 id="home-hero-title">Библиотека Палийского канона и учения Тхеравады</h1>
+          <p class="home-hero-lead">
+            Переводы сутт Типитаки с комментариями, вводные материалы и хроника изданий
+            <span class="home-origin-name">theravada.ru</span> — в спокойной книжной вёрстке,
+            удобной для чтения на любом экране.
+          </p>
 
-      <div class="ds-actions">
-        <button
-          type="button"
-          class="btn-primary"
-          data-search-open
-          aria-haspopup="dialog"
-          aria-controls="site-search-dialog"
-        >
-          Открыть быстрый поиск (Ctrl+K)
-        </button>
-        <ThemeSwitcher variant="compact" showSystemOption label="Режим освещения страницы" />
+          <div class="home-hero-actions">
+            <a class="btn-primary" href={withBase('/canon')}>Открыть Палийский канон</a>
+            <a class="btn-secondary" href={withBase('/start')}>С чего начать</a>
+            <button
+              type="button"
+              class="btn-quiet"
+              data-search-open
+              aria-haspopup="dialog"
+              aria-controls="site-search-dialog"
+            >
+              Поиск по текстам
+            </button>
+          </div>
+
+          <p class="home-hero-note text-label">
+            Пять Никай Сутта-Питаки · полные русские переводы со сносками · День / Сепия / Ночь
+          </p>
+        </div>
+
+        <figure class="home-hero-vignette">
+          <div class="vignette-frame">
+            <Image
+              src={bodhiBranch}
+              alt="Книжная гравюра ветви дерева Бодхи с шестью листьями, выполненная тушью"
+              class="vignette-image"
+              widths={[480, 720, 960]}
+              sizes="(min-width: 64rem) 40vw, 90vw"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </div>
+          <figcaption class="vignette-caption text-label">
+            Тхеравада — «Учение старейшин» · Типитака в переводах редакции theravada.ru
+          </figcaption>
+        </figure>
       </div>
     </section>
 
-    <section class="ds-specimen prose" aria-labelledby="specimen-heading">
-      <h2 id="specimen-heading">Книжная типографика и палийская диакритика</h2>
-      <p>
-        Колонка чтения ограничена мерой <code>62ch</code> на базе вариативной антиквы
-        <strong>Literata Variable</strong> с оптическим размером и гуманистического гротеска
-        <strong>Source Sans 3 Variable</strong>. Оба шрифта локально собраны в статику без внешних
-        запросов и корректно отображают русскую кириллицу и палийские названия разделов Канона:
-        <span class="pali" lang="pi">Dīgha Nikāya</span>,
-        <span class="pali" lang="pi">Majjhima Nikāya</span>,
-        <span class="pali" lang="pi">Saṃyutta Nikāya</span>,
-        <span class="pali" lang="pi">Aṅguttara Nikāya</span>,
-        <span class="pali" lang="pi">Khuddaka Nikāya</span> и
-        <span class="pali" lang="pi">Mahāsatipaṭṭhāna Sutta</span>.
-      </p>
-      <blockquote class="gatha">
-        Проверка книжной строфы (гатхи) и тонкой вертикальной линии переплёта в трёх режимах
-        освещения: рисовая бумага, тёплая сепия и ночной сланец.
-      </blockquote>
+    <section class="home-section home-orientation" aria-labelledby="orientation-heading">
+      <div class="home-container home-orientation-grid">
+        <div class="orientation-guide">
+          <div class="section-head">
+            <h2 id="orientation-heading">Впервые в Тхераваде</h2>
+            <p class="section-lead text-ui">
+              Три последовательных текста с оригинального сайта помогут сориентироваться в традиции,
+              основах практики и частых вопросах.
+            </p>
+          </div>
+
+          <ol class="guide-steps" role="list">
+            {
+              articles.map((article, index) => (
+                <li class="guide-step">
+                  <a class="guide-step-link" href={getArticleHref(article.id)}>
+                    <span class="guide-step-num tabular-nums" aria-hidden="true">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span class="guide-step-body">
+                      <span class="guide-step-title">{article.data.title}</span>
+                      <span class="guide-step-desc text-ui">{article.data.subtitle}</span>
+                      <span class="guide-step-meta text-label tabular-nums">
+                        {article.data.category} · {article.data.readingMinutes} мин чтения
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+
+        <div class="orientation-suttas">
+          <div class="section-head section-head--row">
+            <div>
+              <h2 id="featured-suttas-heading">Сутты для чтения</h2>
+              <p class="section-lead text-ui">
+                Пять опорных текстов — по одному из каждой Никаи, с полными примечаниями переводчиков.
+              </p>
+            </div>
+            <a class="section-all-link text-ui" href={withBase('/canon')}>Весь каталог →</a>
+          </div>
+
+          <ul class="sutta-ledger" role="list" aria-labelledby="featured-suttas-heading">
+            {
+              suttas.map((sutta) => (
+                <li class="sutta-row">
+                  <a class="sutta-row-link" href={withBase(`/canon/${sutta.id}`)}>
+                    <span class="sutta-row-code tabular-nums">{sutta.data.code}</span>
+                    <span class="sutta-row-main">
+                      <span class="sutta-row-title">{sutta.data.title}</span>
+                      <span class="sutta-row-pali pali" lang="pi">
+                        {sutta.data.paliTitle}
+                      </span>
+                      <span class="sutta-row-subtitle text-ui">{sutta.data.subtitle}</span>
+                    </span>
+                    <span class="sutta-row-meta text-label tabular-nums">
+                      <span>{sutta.data.readingMinutes} мин</span>
+                      <span>пер. {sutta.data.translator.split(' (')[0]}</span>
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
     </section>
 
-    <section class="ds-swatches" aria-labelledby="swatches-heading">
-      <h2 id="swatches-heading" class="text-title">Семантические поверхности и акценты</h2>
-      <ul class="swatch-grid" role="list">
-        <li class="swatch swatch-bg">
-          <span class="text-label">Фон</span>
-          <span class="text-ui">Основной лист</span>
-        </li>
-        <li class="swatch swatch-surface">
-          <span class="text-label">Поверхность</span>
-          <span class="text-ui">Тональный блок</span>
-        </li>
-        <li class="swatch swatch-elevated">
-          <span class="text-label">Приподнятый слой</span>
-          <span class="text-ui">Сноска / Поиск</span>
-        </li>
-        <li class="swatch swatch-accent">
-          <span class="text-label">Акцент</span>
-          <span class="text-ui">Приглушённый шафран</span>
-        </li>
-      </ul>
+    <section class="home-section home-nikayas" aria-labelledby="nikayas-heading">
+      <div class="home-container">
+        <div class="section-head section-head--row">
+          <div>
+            <h2 id="nikayas-heading">Пять Никай Сутта-Питаки</h2>
+            <p class="section-lead text-ui">
+              Собрание проповедей Будды разделено на пять канонических сборников по объёму, темам и
+              числовому принципу.
+            </p>
+          </div>
+          <a
+            class="section-all-link text-ui"
+            href="https://theravada.ru/Teaching/canon.htm"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Оригинальный индекс Канона ↗
+          </a>
+        </div>
+
+        <ol class="nikaya-ledger" role="list">
+          {
+            nikayas.map((nikaya) => (
+              <li class="nikaya-row">
+                <a class="nikaya-row-link" href={withBase(`/canon?nikaya=${nikaya.data.id}`)}>
+                  <span class="nikaya-identity">
+                    <span class="nikaya-code tabular-nums">{nikaya.data.shortCode}</span>
+                    <span class="nikaya-titles">
+                      <span class="nikaya-name">{nikaya.data.name}</span>
+                      <span class="nikaya-pali pali" lang="pi">
+                        {nikaya.data.paliName}
+                      </span>
+                    </span>
+                  </span>
+
+                  <span class="nikaya-meaning">
+                    <span class="nikaya-meaning-label text-ui">{nikaya.data.meaning}</span>
+                    <span class="nikaya-structure text-label tabular-nums">
+                      {nikaya.data.structure}
+                    </span>
+                  </span>
+
+                  <span class="nikaya-desc text-ui">{nikaya.data.description}</span>
+
+                  <span class="nikaya-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section class="home-section home-updates" aria-labelledby="updates-heading">
+      <div class="home-container home-updates-grid">
+        <div class="updates-aside">
+          <h2 id="updates-heading">Новые книги и обновления</h2>
+          <p class="section-lead text-ui">
+            Последние публикации и переводы, вышедшие на сайте theravada.ru в 2026 году.
+          </p>
+          <a
+            class="btn-secondary updates-all-btn"
+            href="https://theravada.ru/News/site-news.htm"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Вся хроника обновлений ↗
+          </a>
+        </div>
+
+        <ul class="updates-list" role="list">
+          {
+            updates.map((update) => (
+              <li class="update-item">
+                <article class="update-article">
+                  <div class="update-meta">
+                    <time class="update-date text-label tabular-nums" datetime={update.data.date}>
+                      {formatRussianDate(update.data.date)}
+                    </time>
+                    <span class="update-tag text-label">
+                      {UPDATE_CATEGORY_LABELS[update.data.category]}
+                    </span>
+                  </div>
+                  <h3 class="update-title">
+                    <a
+                      class="update-link"
+                      href={update.data.originalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>{update.data.title}</span>
+                      <span class="update-arrow" aria-hidden="true">
+                        ↗
+                      </span>
+                    </a>
+                  </h3>
+                  <p class="update-summary text-ui">{update.data.summary}</p>
+                </article>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="home-section home-blessings" aria-labelledby="blessings-heading">
+      <div class="home-container">
+        <div class="section-head">
+          <h2 id="blessings-heading">Благословения Учителей</h2>
+          <p class="section-lead text-ui">
+            Слова поддержки работе переводчиков и общины «Тхеравада.ру», опубликованные на
+            оригинальном сайте.
+          </p>
+        </div>
+
+        <div class="blessings-grid">
+          {
+            blessings.map((blessing) => (
+              <figure class="blessing-card">
+                <blockquote class="blessing-quote">
+                  <p>«{blessing.data.excerpt}»</p>
+                </blockquote>
+                <figcaption class="blessing-footer">
+                  <div class="blessing-author-block">
+                    <span class="blessing-author">{blessing.data.author}</span>
+                    <span class="blessing-role text-ui">{blessing.data.role}</span>
+                  </div>
+                  <div class="blessing-meta-row">
+                    <time class="text-label tabular-nums" datetime={blessing.data.date}>
+                      {blessing.data.dateDisplay}
+                    </time>
+                    <a
+                      class="blessing-source text-label"
+                      href={blessing.data.originalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Полный текст на theravada.ru ↗
+                    </a>
+                  </div>
+                </figcaption>
+              </figure>
+            ))
+          }
+        </div>
+      </div>
     </section>
   </main>
 </BaseLayout>
 
 <style>
   @layer components {
-    .ds-page {
-      max-inline-size: var(--container-narrow);
+    .home-page {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .home-container {
+      max-inline-size: var(--container-max);
       margin-inline: auto;
-      padding-block: var(--space-2xl) var(--space-xl);
       padding-inline: calc(var(--gutter-inline) + var(--safe-left))
         calc(var(--gutter-inline) + var(--safe-right));
     }
 
-    .ds-intro {
+    /* 1. Editorial Hero Spread */
+    .home-hero {
+      padding-block: var(--space-xl) var(--space-2xl);
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    @media (min-width: 64rem) {
+      .home-hero {
+        padding-block: var(--space-2xl) var(--space-3xl);
+      }
+    }
+
+    .home-hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-xl);
+      align-items: center;
+    }
+
+    @media (min-width: 64rem) {
+      .home-hero-grid {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+        gap: var(--space-2xl);
+      }
+    }
+
+    .home-hero-copy {
       display: flex;
       flex-direction: column;
       gap: var(--space-md);
-      padding-block-end: var(--space-xl);
-      border-block-end: 1px solid var(--color-border);
-      margin-block-end: var(--space-xl);
     }
 
-    .ds-subtitle {
+    .home-hero-lead {
+      font-family: var(--font-serif);
+      font-optical-sizing: auto;
+      font-size: var(--text-body);
+      line-height: 1.65;
       color: var(--color-ink-secondary);
-      max-inline-size: 62ch;
+      max-inline-size: 50ch;
+      text-wrap: pretty;
     }
 
-    .ds-actions {
+    .home-origin-name {
+      color: var(--color-ink);
+      font-weight: 500;
+    }
+
+    .home-hero-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -106,82 +411,646 @@ import ThemeSwitcher from '../components/ThemeSwitcher.astro';
       margin-block-start: var(--space-xs);
     }
 
-    .btn-primary {
+    .btn-primary,
+    .btn-secondary,
+    .btn-quiet {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       min-block-size: 2.75rem;
       padding: var(--space-xs) var(--space-lg);
-      border: 1px solid var(--color-accent);
       border-radius: var(--radius-sm);
-      background-color: var(--color-accent);
-      color: var(--color-accent-ink);
       font-family: var(--font-ui);
       font-size: var(--text-ui);
       font-weight: 600;
+      text-decoration: none;
       transition:
         background-color var(--duration-press) var(--ease-out),
+        border-color var(--duration-press) var(--ease-out),
+        color var(--duration-press) var(--ease-out),
         transform var(--duration-press) var(--ease-out);
+    }
+
+    .btn-primary {
+      border: 1px solid var(--color-accent);
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--color-border-strong);
+      background-color: var(--color-surface);
+      color: var(--color-ink);
+    }
+
+    .btn-quiet {
+      padding-inline: var(--space-sm);
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: var(--color-accent);
     }
 
     @media (hover: hover) and (pointer: fine) {
       .btn-primary:hover {
         background-color: var(--color-accent-hover);
         border-color: var(--color-accent-hover);
+        color: var(--color-accent-ink);
+      }
+
+      .btn-secondary:hover {
+        background-color: var(--color-surface-subtle);
+        color: var(--color-ink);
+      }
+
+      .btn-quiet:hover {
+        background-color: var(--color-accent-subtle);
+        color: var(--color-accent-hover);
       }
     }
 
-    .btn-primary:active {
+    .btn-primary:active,
+    .btn-secondary:active,
+    .btn-quiet:active {
       transform: scale(0.98);
     }
 
-    .ds-specimen {
-      margin-block-end: var(--space-2xl);
+    .home-hero-note {
+      margin-block-start: var(--space-xs);
+      font-weight: 500;
     }
 
-    .ds-swatches {
+    .home-hero-vignette {
       display: flex;
       flex-direction: column;
-      gap: var(--space-md);
-      padding-block-start: var(--space-xl);
-      border-block-start: 1px solid var(--color-border);
-    }
-
-    .swatch-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+      align-items: center;
       gap: var(--space-sm);
     }
 
-    .swatch {
+    .vignette-frame {
+      inline-size: 100%;
+      max-inline-size: 28rem;
+      padding: var(--space-sm);
+    }
+
+    .vignette-image {
+      inline-size: 100%;
+      block-size: auto;
+      filter: brightness(1.06) contrast(1.06);
+      mix-blend-mode: multiply;
+    }
+
+    /* Push cream paper to pure white then invert to pure black before screen-blending onto Night slate */
+    :global(:root[data-theme='night']) .vignette-image {
+      filter: brightness(1.06) contrast(1.12) invert(1) sepia(0.28) saturate(0.8) brightness(0.9);
+      mix-blend-mode: screen;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :global(:root:not([data-theme])) .vignette-image {
+        filter: brightness(1.06) contrast(1.12) invert(1) sepia(0.28) saturate(0.8) brightness(0.9);
+        mix-blend-mode: screen;
+      }
+    }
+
+    .vignette-caption {
+      text-align: center;
+      font-weight: 400;
+      max-inline-size: 38ch;
+    }
+
+    /* Shared Section Cadence */
+    .home-section {
+      padding-block: var(--space-2xl);
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    .home-section:last-child {
+      border-block-end: 0;
+      padding-block-end: var(--space-xl);
+    }
+
+    @media (min-width: 64rem) {
+      .home-section {
+        padding-block: var(--space-3xl);
+      }
+    }
+
+    .section-head {
       display: flex;
       flex-direction: column;
-      gap: var(--space-2xs);
-      padding: var(--space-md);
+      gap: var(--space-xs);
+      margin-block-end: var(--space-lg);
+    }
+
+    .section-head--row {
+      gap: var(--space-sm);
+    }
+
+    @media (min-width: 48rem) {
+      .section-head--row {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--space-lg);
+      }
+    }
+
+    .section-lead {
+      color: var(--color-ink-secondary);
+      max-inline-size: 56ch;
+      text-wrap: pretty;
+    }
+
+    .section-all-link {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 2.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    /* 2. Orientation: Newcomers Guide + Featured Suttas */
+    .home-orientation-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-2xl);
+    }
+
+    @media (min-width: 64rem) {
+      .home-orientation-grid {
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.25fr);
+        gap: var(--space-2xl);
+        align-items: start;
+      }
+    }
+
+    .orientation-guide {
+      padding: var(--space-lg);
       border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
-    }
-
-    .swatch-bg {
-      background-color: var(--color-bg);
-    }
-
-    .swatch-surface {
+      border-radius: var(--radius-md);
       background-color: var(--color-surface);
     }
 
-    .swatch-elevated {
-      background-color: var(--color-surface-elevated);
+    @media (min-width: 48rem) {
+      .orientation-guide {
+        padding: var(--space-xl);
+      }
     }
 
-    .swatch-accent {
-      background-color: var(--color-accent);
-      border-color: var(--color-accent);
-      color: var(--color-accent-ink);
+    .guide-steps {
+      display: flex;
+      flex-direction: column;
     }
 
-    .swatch-accent .text-label {
-      color: inherit;
+    .guide-step {
+      border-block-start: 1px solid var(--color-border);
+    }
+
+    .guide-step:first-child {
+      border-block-start: 0;
+    }
+
+    .guide-step-link {
+      display: grid;
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+      gap: var(--space-sm);
+      padding-block: var(--space-md);
+      color: var(--color-ink);
+      text-decoration: none;
+    }
+
+    .guide-step:first-child .guide-step-link {
+      padding-block-start: var(--space-xs);
+    }
+
+    .guide-step:last-child .guide-step-link {
+      padding-block-end: 0;
+    }
+
+    .guide-step-num {
+      font-family: var(--font-serif);
+      font-size: var(--text-title);
+      font-weight: 600;
+      color: var(--color-accent);
+      line-height: 1.2;
+    }
+
+    .guide-step-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+    }
+
+    .guide-step-title {
+      font-family: var(--font-serif);
+      font-optical-sizing: auto;
+      font-size: var(--text-title);
+      font-weight: 600;
+      color: var(--color-ink);
+      line-height: 1.3;
+    }
+
+    .guide-step-desc {
+      color: var(--color-ink-secondary);
+    }
+
+    .guide-step-meta {
+      margin-block-start: var(--space-2xs);
+      font-weight: 500;
+    }
+
+    .sutta-ledger {
+      display: flex;
+      flex-direction: column;
+      border-block-start: 1px solid var(--color-border);
+    }
+
+    .sutta-row {
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    .sutta-row-link {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-xs);
+      padding-block: var(--space-md);
+      padding-inline: var(--space-xs);
+      margin-inline: calc(var(--space-xs) * -1);
+      border-radius: var(--radius-sm);
+      color: var(--color-ink);
+      text-decoration: none;
+      transition: background-color var(--duration-press) var(--ease-out);
+    }
+
+    @media (min-width: 48rem) {
+      .sutta-row-link {
+        grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+        gap: var(--space-md);
+        align-items: baseline;
+        padding-inline: var(--space-sm);
+        margin-inline: calc(var(--space-sm) * -1);
+      }
+    }
+
+    .sutta-row-code {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      justify-self: start;
+      padding: 0.15rem 0.5rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xs);
+      background-color: var(--color-surface);
+      color: var(--color-secondary);
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .sutta-row-main {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+      min-inline-size: 0;
+    }
+
+    .sutta-row-title {
+      font-family: var(--font-serif);
+      font-optical-sizing: auto;
+      font-size: var(--text-title);
+      font-weight: 600;
+      color: var(--color-ink);
+      line-height: 1.3;
+    }
+
+    .sutta-row-pali {
+      font-family: var(--font-serif);
+      font-size: var(--text-ui);
+      color: var(--color-ink-muted);
+    }
+
+    .sutta-row-subtitle {
+      color: var(--color-ink-secondary);
+    }
+
+    .sutta-row-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      font-weight: 500;
+    }
+
+    @media (min-width: 48rem) {
+      .sutta-row-meta {
+        flex-direction: column;
+        align-items: flex-end;
+        text-align: end;
+        gap: var(--space-2xs);
+        white-space: nowrap;
+      }
+    }
+
+    /* 3. Five Nikayas Ledger */
+    .nikaya-ledger {
+      display: flex;
+      flex-direction: column;
+      border-block-start: 1px solid var(--color-border);
+    }
+
+    .nikaya-row {
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    .nikaya-row-link {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-sm);
+      padding-block: var(--space-lg);
+      padding-inline: var(--space-xs);
+      margin-inline: calc(var(--space-xs) * -1);
+      border-radius: var(--radius-sm);
+      color: var(--color-ink);
+      text-decoration: none;
+      transition: background-color var(--duration-press) var(--ease-out);
+    }
+
+    @media (min-width: 64rem) {
+      .nikaya-row-link {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.95fr) minmax(0, 1.7fr) auto;
+        gap: var(--space-lg);
+        align-items: start;
+        padding-inline: var(--space-md);
+        margin-inline: calc(var(--space-md) * -1);
+      }
+    }
+
+    .nikaya-identity {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    .nikaya-code {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 2.75rem;
+      min-block-size: 2.25rem;
+      padding: var(--space-2xs) var(--space-xs);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-xs);
+      background-color: var(--color-surface);
+      color: var(--color-secondary);
+      font-family: var(--font-ui);
+      font-size: var(--text-label);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .nikaya-titles {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+      min-inline-size: 0;
+    }
+
+    .nikaya-name {
+      font-family: var(--font-serif);
+      font-optical-sizing: auto;
+      font-size: var(--text-title);
+      font-weight: 600;
+      color: var(--color-ink);
+      line-height: 1.25;
+    }
+
+    .nikaya-pali {
+      font-family: var(--font-serif);
+      font-size: var(--text-ui);
+      color: var(--color-ink-muted);
+    }
+
+    .nikaya-meaning {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+    }
+
+    .nikaya-meaning-label {
+      color: var(--color-ink);
+      font-weight: 500;
+    }
+
+    .nikaya-structure {
+      font-weight: 500;
+    }
+
+    .nikaya-desc {
+      color: var(--color-ink-secondary);
+      text-wrap: pretty;
+    }
+
+    .nikaya-arrow {
+      display: none;
+      color: var(--color-accent);
+      font-size: var(--text-title);
+      line-height: 1.2;
+    }
+
+    @media (min-width: 64rem) {
+      .nikaya-arrow {
+        display: inline-block;
+      }
+    }
+
+    /* 4. Updates 2026 Ledger */
+    .home-updates-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-xl);
+    }
+
+    @media (min-width: 64rem) {
+      .home-updates-grid {
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.45fr);
+        gap: var(--space-2xl);
+        align-items: start;
+      }
+    }
+
+    .updates-aside {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    @media (min-width: 64rem) {
+      .updates-aside {
+        position: sticky;
+        inset-block-start: 5.5rem;
+      }
+    }
+
+    .updates-all-btn {
+      margin-block-start: var(--space-xs);
+    }
+
+    .updates-list {
+      display: flex;
+      flex-direction: column;
+      border-block-start: 1px solid var(--color-border);
+    }
+
+    .update-item {
+      border-block-end: 1px solid var(--color-border);
+      padding-block: var(--space-lg);
+    }
+
+    .update-article {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .update-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .update-date {
+      font-weight: 600;
+    }
+
+    .update-tag {
+      padding: 0.1rem 0.45rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xs);
+      background-color: var(--color-surface);
+      color: var(--color-secondary);
+    }
+
+    .update-title {
+      font-size: var(--text-title);
+    }
+
+    .update-link {
+      display: inline-flex;
+      align-items: baseline;
+      gap: var(--space-xs);
+      color: var(--color-ink);
+      text-decoration: none;
+    }
+
+    .update-arrow {
+      color: var(--color-accent);
+      font-family: var(--font-ui);
+      font-size: var(--text-ui);
+    }
+
+    .update-summary {
+      color: var(--color-ink-secondary);
+      max-inline-size: 64ch;
+      text-wrap: pretty;
+    }
+
+    /* 5. Teacher Blessings */
+    .blessings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-xl);
+    }
+
+    @media (min-width: 48rem) {
+      .blessings-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-2xl);
+      }
+    }
+
+    .blessing-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-lg);
+      padding-block-start: var(--space-lg);
+      border-block-start: 1px solid var(--color-border-strong);
+    }
+
+    .blessing-quote {
+      padding-inline-start: var(--space-lg);
+      border-inline-start: 1px solid var(--color-border-strong);
+      font-family: var(--font-serif);
+      font-optical-sizing: auto;
+      font-size: var(--text-body);
+      line-height: 1.72;
+      color: var(--color-ink);
+      text-wrap: pretty;
+    }
+
+    .blessing-footer {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .blessing-author-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+    }
+
+    .blessing-author {
+      font-family: var(--font-serif);
+      font-size: var(--text-title);
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .blessing-role {
+      color: var(--color-ink-secondary);
+    }
+
+    .blessing-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs) var(--space-md);
+      padding-block-start: var(--space-xs);
+      border-block-start: 1px solid var(--color-border);
+    }
+
+    .blessing-source {
+      min-block-size: 2.75rem;
+      display: inline-flex;
+      align-items: center;
+      color: var(--color-accent);
+      text-decoration: none;
+    }
+
+    /* Capability-gated hover states (never sticky on touch) */
+    @media (hover: hover) and (pointer: fine) {
+      .section-all-link:hover,
+      .blessing-source:hover {
+        color: var(--color-accent-hover);
+        text-decoration: underline;
+      }
+
+      .guide-step-link:hover .guide-step-title,
+      .sutta-row-link:hover .sutta-row-title,
+      .nikaya-row-link:hover .nikaya-name,
+      .update-link:hover {
+        color: var(--color-accent);
+      }
+
+      .sutta-row-link:hover,
+      .nikaya-row-link:hover {
+        background-color: var(--color-surface);
+      }
     }
   }
 </style>

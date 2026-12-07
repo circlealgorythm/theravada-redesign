@@ -1,5 +1,5 @@
 @layer reset {
-  :where(html, body, main, section, article, aside, header, footer, nav, div, figure, figcaption, blockquote, pre, ul, ol, li, dl, dt, dd, h1, h2, h3, h4, h5, h6, p, form, fieldset, legend, label, input, textarea, select, button, table, thead, tbody, tr, th, td, dialog) {
+  :where(html, body, main, section, article, aside, header, footer, nav, div, figure, figcaption, blockquote, pre, ul, ol, li, dl, dt, dd, h1, h2, h3, h4, h5, h6, p, a, span, summary, details, form, fieldset, legend, label, input, textarea, select, button, table, thead, tbody, tr, th, td, dialog) {
     box-sizing: border-box;
   }
 
