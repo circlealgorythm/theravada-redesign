@@ -17,7 +17,7 @@ export const GET: APIRoute = async ({ site }) => {
     getCollection('articles'),
   ]);
 
-  const staticPaths = ['/', '/canon', '/start', '/about'];
+  const staticPaths = ['/', '/canon', '/history', '/start', '/about', '/gallery'];
   const suttaPaths = [...suttas]
     .sort((a, b) => a.id.localeCompare(b.id))
     .map((entry) => `/canon/${entry.id}`);

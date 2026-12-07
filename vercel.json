@@ -37,6 +37,21 @@
       "statusCode": 301
     },
     {
+      "source": "/History/history.htm",
+      "destination": "/history",
+      "statusCode": 301
+    },
+    {
+      "source": "/Gallery/gallery.htm",
+      "destination": "/gallery",
+      "statusCode": 301
+    },
+    {
+      "source": "/Gallery/graf.htm",
+      "destination": "/gallery",
+      "statusCode": 301
+    },
+    {
       "source": "/Teaching/Canon/Suttanta/suttas-themes.htm",
       "destination": "/canon",
       "statusCode": 301
